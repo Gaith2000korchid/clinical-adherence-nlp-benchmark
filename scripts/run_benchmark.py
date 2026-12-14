@@ -1,16 +1,18 @@
 """Script principal de benchmark.
 
     1. Charge data/raw/synthetic_samples.json (le génère s'il est absent).
-    2. Applique l'extracteur par règles (et, avec --llm, l'extracteur LLM Ollama).
+    2. Applique l'extracteur par règles, et en option l'extracteur NLP spaCy
+       (--nlp) et l'extracteur LLM Ollama (--llm).
     3. Évalue les prédictions contre les annotations gold (P/R/F1).
     4. Affiche un résumé, quelques exemples et les métriques côte à côte.
 
 Usage :
     python scripts/run_benchmark.py [--examples 5]
-    python scripts/run_benchmark.py --llm [--model mistral] [--limit 20]
+    python scripts/run_benchmark.py --nlp
+    python scripts/run_benchmark.py --nlp --llm [--model mistral] [--limit 20]
 
-Sans Ollama (serveur arrêté, modèle absent...), --llm affiche un message
-explicatif et le benchmark continue avec les règles seules.
+Sans spaCy / modèle français (--nlp) ou sans Ollama (--llm), l'extracteur
+concerné est ignoré avec un message explicatif et le benchmark continue.
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from adherence_extraction.evaluation import evaluate  # noqa: E402
 from adherence_extraction.llm_extractor import check_ollama, extract_with_llm  # noqa: E402
+from adherence_extraction.nlp_extractor import check_spacy, extract_with_nlp  # noqa: E402
 from adherence_extraction.rules_extractor import extract_with_rules  # noqa: E402
 
 EVENT_TYPES = ("Prescription", "Prise", "Interruption")
@@ -153,6 +156,7 @@ def print_metrics(metrics: dict[str, dict], timings: dict[str, float], n_texts: 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Benchmark d'extraction d'observance")
     parser.add_argument("--examples", type=int, default=5, help="nombre d'exemples affichés")
+    parser.add_argument("--nlp", action="store_true", help="lance aussi l'extracteur NLP (spaCy)")
     parser.add_argument("--llm", action="store_true", help="lance aussi l'extracteur LLM (Ollama)")
     parser.add_argument("--model", default="mistral", help="modèle Ollama (défaut : mistral)")
     parser.add_argument("--limit", type=int, default=None,
@@ -173,6 +177,16 @@ def main() -> None:
     timings: dict[str, float] = {}
     results["Règles"], timings["Règles"] = run_extractor("Règles", extract_with_rules, samples)
 
+    if args.nlp:
+        ok, msg = check_spacy()
+        if ok:
+            results["NLP (spaCy)"], timings["NLP (spaCy)"] = run_extractor(
+                "NLP (spaCy)", extract_with_nlp, samples
+            )
+        else:
+            print(f"\n[!] Extracteur NLP ignoré : {msg}")
+            print("    Le benchmark continue sans l'extracteur NLP.\n")
+
     if args.llm:
         ok, msg = check_ollama(args.model)
         if ok:
@@ -183,7 +197,7 @@ def main() -> None:
             )
         else:
             print(f"\n[!] Extracteur LLM ignoré : {msg}")
-            print("    Le benchmark continue avec l'extracteur par règles seul.\n")
+            print("    Le benchmark continue sans l'extracteur LLM.\n")
 
     metrics = {name: evaluate(preds, gold) for name, preds in results.items()}
 
