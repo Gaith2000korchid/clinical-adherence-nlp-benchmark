@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adherence-extraction"
+version = "0.1.0"
+description = "Benchmark for clinical medication adherence extraction"
+authors = [{name = "Gaith Korchid"}]
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "medkit>=0.5.0",
+    "spacy>=3.7.0",
+    "scikit-learn>=1.3.0",
+    "pydantic>=2.0.0",
+    "ollama>=0.1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0.0", "pytest-cov"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
