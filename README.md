@@ -1,43 +1,156 @@
 # Clinical Medication Adherence Extraction Benchmark
 
-Benchmark reproductible et documenté pour extraire automatiquement l’observance thérapeutique (medication adherence) à partir de textes cliniques synthétiques annotés.
+Benchmark reproductible pour extraire automatiquement les événements d'**observance thérapeutique** (prescription, prise, interruption d'un médicament) à partir de comptes-rendus cliniques courts en français.
 
 ## Objectif
 
-Comparer plusieurs approches d’extraction (règles, NLP classique, LLM local) sur les mêmes données, mesurer leurs performances (Precision, Recall, F1) et analyser leurs erreurs et limites.
+Comparer plusieurs approches d'extraction sur les mêmes données annotées, mesurer leurs performances (précision, rappel, F1) et analyser leurs erreurs :
 
-Réalisable gratuitement avec Python, medkit et Ollama sur un ordinateur personnel.
+| Approche | Module | État |
+| --- | --- | --- |
+| Règles (expressions régulières + lexique) | `rules_extractor.py` | ✅ implémentée |
+| LLM local via Ollama (prompt few-shot, sortie JSON) | `llm_extractor.py` | ✅ implémentée |
+| NLP classique (spaCy NER + relations) | `nlp_extractor.py` | ⏳ à faire |
 
-## Stack
+Exemple : pour le texte « Patient de 67 ans, suivi pour une HTA. Arrêt du ramipril il y a une semaine pour toux sèche. », l'extracteur par règles renvoie :
 
-- Python 3.10+
-- medkit (prétraitement et règles cliniques)
-- Ollama (LLM local : Mistral, Llama 3, Phi-3...)
-- spaCy / scikit-learn (approche NLP classique optionnelle)
-- pytest
+```json
+{
+  "type": "Interruption",
+  "medication": "ramipril",
+  "date": "il y a une semaine",
+  "reason": "toux sèche",
+  "initiative": "médecin",
+  "negated": false,
+  "evidence": {"start": 39, "end": 92, "text": "Arrêt du ramipril il y a une semaine pour toux sèche."}
+}
+```
+
+Tout tourne en local et gratuitement : Python, plus Ollama si vous voulez tester l'approche LLM.
 
 ## Installation
+
+Python 3.10 ou plus récent est requis.
 
 ```bash
 git clone https://github.com/Gaith2000korchid/clinical-adherence-nlp-benchmark.git
 cd clinical-adherence-nlp-benchmark
-pip install -e .
-# ou
-pip install -r requirements.txt
+pip install -e .            # ajouter [dev] pour pytest : pip install -e ".[dev]"
 ```
 
-Pour Ollama : https://ollama.com
+`pip install -e .` installe toutes les dépendances déclarées (medkit, spaCy, scikit-learn, ollama…).
 
-## Structure
+Pour la partie déjà implémentée, il en faut beaucoup moins :
 
-Voir le plan détaillé dans le repository.
+- **Règles et évaluation :** Python pur.
+- **Extracteur LLM :** le seul paquet requis est `ollama`.
 
-## Prochaines étapes
+Les scripts de `scripts/` fonctionnent aussi sans installation du paquet : ils ajoutent `src/` au chemin d'import.
 
-1. Génération du corpus synthétique annoté
-2. Implémentation des extracteurs (rules, nlp, llm)
-3. Évaluation comparative
-4. Documentation des résultats et limites
+## Générer les données
+
+```bash
+python scripts/generate_synthetic_data.py
+```
+
+Produit `data/raw/synthetic_samples.json`, soit 120 comptes-rendus annotés générés avec une graine fixe : le fichier est identique d'une exécution à l'autre.
+
+Les textes varient le style :
+
+- abréviations (`1g 3x/j`, `cp`, `Rx :`, `x 7j`) ;
+- négations (« Pas d'arrêt du… », « N'a jamais pris… ») ;
+- scénarios à plusieurs événements (relais thérapeutique, reprise après arrêt…).
+
+Options : `--n 200`, `--seed 1`, `--output chemin.json`.
+
+Le dossier `data/raw/` est ignoré par git : régénérez le fichier après un clone. Le benchmark le génère de lui-même s'il est absent.
+
+## Lancer le benchmark
+
+**Règles seules** (une fraction de seconde) :
+
+```bash
+python scripts/run_benchmark.py
+```
+
+**Règles + LLM**, côte à côte :
+
+```bash
+python scripts/run_benchmark.py --llm --model qwen3.5:4b --limit 20
+```
+
+| Option | Rôle |
+| --- | --- |
+| `--llm` | lance aussi l'extracteur LLM |
+| `--model` | modèle Ollama à utiliser (défaut : `mistral`) |
+| `--limit N` | n'évalue que les N premiers textes : le LLM est lent (~10 s/texte avec un modèle 4B sur CPU) |
+| `--examples N` | nombre d'exemples affichés (défaut : 5, `0` pour aucun) |
+
+Le script affiche trois blocs :
+
+- **Résumé :** le nombre d'événements extraits par type, comparé à la référence.
+- **Exemples :** quelques textes, avec la référence et la sortie de chaque extracteur.
+- **Métriques :** précision, rappel et F1 par type, global (micro) et macro, avec la durée de chaque extracteur.
+
+### Note sur Ollama
+
+L'extracteur LLM suppose :
+
+1. qu'**Ollama est installé et lancé** ([ollama.com](https://ollama.com)), avec `ollama serve` ou l'application de bureau ;
+2. que **le modèle est téléchargé**, par exemple `ollama pull qwen3.5:4b` ou `ollama pull mistral` ; `ollama list` montre les modèles présents.
+
+L'hôte par défaut est `http://localhost:11434`. Vous pouvez le changer avec la variable d'environnement `OLLAMA_HOST`.
+
+Si une de ces conditions manque, **rien ne plante**. Le benchmark affiche un message explicatif, par exemple :
+
+```text
+[!] Extracteur LLM ignoré : Modèle 'mistral' non disponible localement.
+    Téléchargez-le : ollama pull mistral (modèles présents : qwen3.5:4b)
+```
+
+Il continue alors avec les règles seules. Appelée directement, `extract_with_llm()` renvoie `[]` et signale l'erreur sur la console.
+
+## Résultats attendus
+
+Résultats sur les 120 textes synthétiques. Le LLM a tourné en local sur CPU, sa durée dépend de la machine.
+
+| | Précision | Rappel | F1 (micro) | Durée |
+| --- | --- | --- | --- | --- |
+| Règles | 1.000 | 1.000 | 1.000 | ~0,1 s au total |
+| LLM `qwen3.5:4b` | 0.976 | 0.963 | 0.969 | ~10 s par texte |
+
+**Le score parfait des règles ne prouve pas qu'elles généralisent.** Elles ont été écrites en regardant les formulations du générateur : sur ce corpus, elles reconnaissent par construction les patterns qu'il produit. Sur des comptes-rendus réels (autres tournures, fautes de frappe, médicaments hors lexique), leurs performances seront nettement plus basses.
+
+Le vrai intérêt du benchmark est **la comparaison avec le LLM**. Celui-ci n'a vu que deux exemples et une consigne, et n'a pas été ajusté au générateur. Son score donne une idée de ce qu'une approche générique obtient sans travail spécifique. Ses erreurs, en particulier sur les négations et la recopie exacte des attributs, montrent ce qui reste difficile.
+
+## Structure du dépôt
+
+```text
+├── data/
+│   ├── raw/                  # corpus synthétique généré (ignoré par git)
+│   └── annotated/            # réservé aux futures annotations (ignoré par git)
+├── docs/                     # documentation
+├── notebooks/                # analyses exploratoires
+├── scripts/
+│   ├── generate_synthetic_data.py   # générateur de comptes-rendus annotés
+│   └── run_benchmark.py             # exécution des extracteurs + évaluation
+├── src/adherence_extraction/
+│   ├── rules_extractor.py    # extracteur par règles (regex + lexique)
+│   ├── llm_extractor.py      # extracteur LLM local (Ollama)
+│   ├── nlp_extractor.py      # extracteur NLP classique (à implémenter)
+│   ├── evaluation.py         # précision / rappel / F1
+│   ├── preprocessing.py      # prétraitement medkit (ébauche)
+│   └── utils.py
+└── tests/
+```
+
+## Limites actuelles
+
+- **Corpus purement synthétique.** Les 120 textes viennent de gabarits : vocabulaire limité (20 médicaments), phrases courtes et bien formées, une phrase par événement. Les scores ne disent rien des performances sur de vrais comptes-rendus.
+- **Matching simple.** Un événement prédit est correct s'il a le même type et le même médicament (casse ignorée) qu'un événement de référence du même texte. La négation, la dose, la fréquence, le motif et la date ne sont pas évalués : un extracteur qui rate une négation n'est pas pénalisé.
+- **Quelques annotations de référence imparfaites.** Pour certaines négations de prise, le générateur annote une dose ou une ancienneté de traitement (`since`) absentes du texte. C'est sans effet sur les métriques actuelles, mais à corriger avant d'évaluer les attributs.
+- **Extracteur NLP classique non implémenté.** `nlp_extractor.py` (spaCy) et le prétraitement medkit (`preprocessing.py`) sont encore des ébauches.
+- **Lexique des règles.** Le lexique ne gère pas les variantes sans accent (« levothyroxine ») et ne couvre qu'une centaine de médicaments, plus quelques familles reconnues par suffixe.
 
 ## Licence
 
