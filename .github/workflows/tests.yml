@@ -50,7 +50,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest spacy
           python -m spacy download fr_core_news_sm
-      - name: Tests spaCy (doivent s'exécuter, pas être ignorés)
+      - name: Chargement obligatoire du modèle français
+        run: |
+          python - <<'PY'
+          import spacy
+          nlp = spacy.load("fr_core_news_sm")
+          doc = nlp("Le patient prend du ramipril 5 mg le matin.")
+          assert len(doc) > 0 and nlp.lang == "fr", "modèle spaCy français inutilisable"
+          print("spaCy", spacy.__version__, "|", nlp.meta["lang"] + "_" + nlp.meta["name"], nlp.meta["version"])
+          PY
+      - name: Tests spaCy (échec si spaCy ou le modèle manque, aucun test ignoré)
+        env:
+          REQUIRE_SPACY: "1"
         run: python -m pytest tests/test_nlp.py -rs
 
   corpus-and-benchmark:

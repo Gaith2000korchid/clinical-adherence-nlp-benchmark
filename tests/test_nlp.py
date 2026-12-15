@@ -1,11 +1,28 @@
-"""Extracteur spaCy : ignoré proprement si spaCy ou le modèle français est indisponible."""
+"""Extracteur spaCy : ignoré proprement si spaCy ou le modèle français est indisponible.
+
+Exception : avec ``REQUIRE_SPACY=1`` (job NLP de la CI), l'indisponibilité de
+spaCy ou du modèle français est une ERREUR, pas un test ignoré.
+"""
+
+import os
 
 import pytest
 
 from adherence_extraction import nlp_extractor as nlp_mod
 
 ok, reason = nlp_mod.check_spacy()
+REQUIRE_SPACY = os.environ.get("REQUIRE_SPACY") == "1"
+if REQUIRE_SPACY and not ok:
+    raise RuntimeError(f"REQUIRE_SPACY=1 mais spaCy est indisponible : {reason}")
 needs_spacy = pytest.mark.skipif(not ok, reason=f"spaCy indisponible : {reason}")
+
+
+@pytest.mark.skipif(not REQUIRE_SPACY, reason="contrôle réservé au job NLP (REQUIRE_SPACY=1)")
+def test_required_spacy_model_is_loaded():
+    assert ok, reason
+    nlp = nlp_mod.get_nlp()
+    assert nlp is not None and nlp.lang == "fr"
+    assert nlp.meta.get("name") in ("core_news_sm", "core_news_md")
 
 
 def test_empty_text_without_model():
