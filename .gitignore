@@ -17,3 +17,7 @@ data/annotated/*
 *.egg-info/
 dist/
 build/
+
+# Configuration locale de l'éditeur et de l'outil (propre à chaque machine)
+.vscode/
+.work-folder-info
