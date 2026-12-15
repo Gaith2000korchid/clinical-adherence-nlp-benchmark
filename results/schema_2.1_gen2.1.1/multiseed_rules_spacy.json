@@ -1,0 +1,2633 @@
+{
+  "warning": "Corpus synthétiques générés par gabarits : la variabilité entre graines ne mesure pas la généralisation.",
+  "schema_version": "2.1",
+  "generator_version": "2.1.1",
+  "n_documents_per_seed": 120,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "corpora": {
+    "1": {
+      "sha256": "85ec0cc7cf5445d2b7cb683e07a3c30bfef8516b79a99405137427d2599b77ae",
+      "n_events": 220
+    },
+    "2": {
+      "sha256": "6f7a4f16037829e1a1265d174e7b94a3bb833f56f406587267670304789b415d",
+      "n_events": 222
+    },
+    "3": {
+      "sha256": "8901722dea70052e92d79d30594eee68afc87f18eb2a0e9a46b5c2c5a7ecc040",
+      "n_events": 211
+    },
+    "4": {
+      "sha256": "39b050999bb5ae885958ce4acc607815c61b272013eba060e82e15c2b3efa7ba",
+      "n_events": 204
+    },
+    "5": {
+      "sha256": "0965ba89b8b28fd11a5e13e54e15cd021fcb19ed70460cf5510df1d580f44954",
+      "n_events": 223
+    },
+    "6": {
+      "sha256": "6ad3f7b302967c78f2e091028b3e0a9dea8160b1902825092ad710fd03f68ced",
+      "n_events": 225
+    },
+    "7": {
+      "sha256": "7edd02d78f770e45b687338948d1accb9c043af5c9b70ba60cdb93586f45be6f",
+      "n_events": 211
+    },
+    "8": {
+      "sha256": "215d224875f6757935354ebc897a2f84c22dc2899a137120213c63ea4c7a4c12",
+      "n_events": 216
+    },
+    "9": {
+      "sha256": "e6a5167ca17bfa805dbc57a600d94ee2b37e40498970b076a4af05586d08e571",
+      "n_events": 218
+    },
+    "10": {
+      "sha256": "7339187163858061964b2bae2ca4e8ed78a7e519f558e29a640a4db84e9cf917",
+      "n_events": 219
+    }
+  },
+  "environment": {
+    "python": "3.14.4",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "packages": {
+      "spacy": "3.8.21",
+      "fr_core_news_sm": "3.8.0",
+      "fr_core_news_md": null,
+      "ollama": "0.6.5",
+      "medkit-lib": "0.17.0",
+      "pytest": "9.2.0"
+    },
+    "git": {
+      "commit": "ea6560aef1fabc363d53d89d8f72463f9f22d53a",
+      "dirty": true
+    }
+  },
+  "aggregate": {
+    "Règles": {
+      "relaxed": {
+        "micro_f1": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 10
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 10
+        },
+        "fp_total": 0,
+        "fn_total": 0
+      },
+      "polarity": {
+        "micro_f1": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 10
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 10
+        },
+        "fp_total": 0,
+        "fn_total": 0
+      },
+      "strict": {
+        "micro_f1": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 10
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 10
+        },
+        "fp_total": 0,
+        "fn_total": 0
+      },
+      "extended": {
+        "micro_f1": {
+          "mean": 0.9907741153395266,
+          "sd": 0.004827145184540333,
+          "min": 0.9817351598173516,
+          "max": 1.0,
+          "n": 10
+        },
+        "macro_f1": {
+          "mean": 0.989549391707391,
+          "sd": 0.00568444217655028,
+          "min": 0.978494623655914,
+          "max": 1.0,
+          "n": 10
+        },
+        "fp_total": 20,
+        "fn_total": 20
+      },
+      "regimen_basis": {
+        "accuracy": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 10
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 10
+        },
+        "baseline_null_accuracy": {
+          "mean": 0.6790036382668267,
+          "sd": 0.062086795140581484,
+          "min": 0.546875,
+          "max": 0.7654320987654321,
+          "n": 10
+        },
+        "baseline_null_macro_f1": {
+          "mean": 0.2691010435955167,
+          "sd": 0.015180348396138748,
+          "min": 0.2356902356902357,
+          "max": 0.2890442890442891,
+          "n": 10
+        }
+      }
+    },
+    "NLP (spaCy)": {
+      "relaxed": {
+        "micro_f1": {
+          "mean": 0.9768094475501548,
+          "sd": 0.007631207465285815,
+          "min": 0.9689737470167064,
+          "max": 0.988399071925754,
+          "n": 10
+        },
+        "macro_f1": {
+          "mean": 0.9764759735084143,
+          "sd": 0.007263443070820563,
+          "min": 0.9688249400479617,
+          "max": 0.9868766404199475,
+          "n": 10
+        },
+        "fp_total": 0,
+        "fn_total": 98
+      },
+      "polarity": {
+        "micro_f1": {
+          "mean": 0.9768094475501548,
+          "sd": 0.007631207465285815,
+          "min": 0.9689737470167064,
+          "max": 0.988399071925754,
+          "n": 10
+        },
+        "macro_f1": {
+          "mean": 0.9764759735084143,
+          "sd": 0.007263443070820563,
+          "min": 0.9688249400479617,
+          "max": 0.9868766404199475,
+          "n": 10
+        },
+        "fp_total": 0,
+        "fn_total": 98
+      },
+      "strict": {
+        "micro_f1": {
+          "mean": 0.9763410634752132,
+          "sd": 0.007943849968133897,
+          "min": 0.9689737470167064,
+          "max": 0.988399071925754,
+          "n": 10
+        },
+        "macro_f1": {
+          "mean": 0.9760097730422139,
+          "sd": 0.0075580584346735275,
+          "min": 0.9688249400479617,
+          "max": 0.9868766404199475,
+          "n": 10
+        },
+        "fp_total": 1,
+        "fn_total": 99
+      },
+      "extended": {
+        "micro_f1": {
+          "mean": 0.35672702736068196,
+          "sd": 0.034793970298501065,
+          "min": 0.30769230769230765,
+          "max": 0.39545454545454545,
+          "n": 10
+        },
+        "macro_f1": {
+          "mean": 0.34701107443019097,
+          "sd": 0.03190907148937056,
+          "min": 0.29820350241545895,
+          "max": 0.38886960546106675,
+          "n": 10
+        },
+        "fp_total": 1315,
+        "fn_total": 1413
+      },
+      "regimen_basis": {
+        "accuracy": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 10
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 10
+        },
+        "baseline_null_accuracy": {
+          "mean": 0.6790036382668267,
+          "sd": 0.062086795140581484,
+          "min": 0.546875,
+          "max": 0.7654320987654321,
+          "n": 10
+        },
+        "baseline_null_macro_f1": {
+          "mean": 0.2691010435955167,
+          "sd": 0.015180348396138748,
+          "min": 0.2356902356902357,
+          "max": 0.2890442890442891,
+          "n": 10
+        }
+      }
+    }
+  },
+  "per_seed": {
+    "Règles": {
+      "1": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 220,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 220,
+            "n_gold": 220,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 220,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 220,
+            "n_gold": 220,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 220,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 220,
+            "n_gold": 220,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.9863636363636363,
+            "recall": 0.9863636363636363,
+            "f1": 0.9863636363636363
+          },
+          "macro": {
+            "precision": 0.9841269841269842,
+            "recall": 0.9841269841269842,
+            "f1": 0.9841269841269842
+          },
+          "counts": {
+            "tp": 217,
+            "fp": 3,
+            "fn": 3,
+            "n_pred": 220,
+            "n_gold": 220,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 0.9523809523809523
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 81,
+            "n_correct": 81,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 81,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.7654320987654321,
+          "baseline_null_macro_f1": 0.2890442890442891
+        }
+      },
+      "2": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 222,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 222,
+            "n_gold": 222,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 222,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 222,
+            "n_gold": 222,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 222,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 222,
+            "n_gold": 222,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.990990990990991,
+            "recall": 0.990990990990991,
+            "f1": 0.990990990990991
+          },
+          "macro": {
+            "precision": 0.9901960784313726,
+            "recall": 0.9901960784313726,
+            "f1": 0.9901960784313726
+          },
+          "counts": {
+            "tp": 220,
+            "fp": 2,
+            "fn": 2,
+            "n_pred": 222,
+            "n_gold": 222,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 0.9705882352941176
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 84,
+            "n_correct": 84,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 84,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.6666666666666666,
+          "baseline_null_macro_f1": 0.26666666666666666
+        }
+      },
+      "3": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 211,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 211,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 211,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 211,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 211,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 211,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.990521327014218,
+            "recall": 0.990521327014218,
+            "f1": 0.990521327014218
+          },
+          "macro": {
+            "precision": 0.9885057471264368,
+            "recall": 0.9885057471264368,
+            "f1": 0.9885057471264368
+          },
+          "counts": {
+            "tp": 209,
+            "fp": 2,
+            "fn": 2,
+            "n_pred": 211,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 0.9655172413793104
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 80,
+            "n_correct": 80,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 80,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.725,
+          "baseline_null_macro_f1": 0.2801932367149758
+        }
+      },
+      "4": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 204,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 204,
+            "n_gold": 204,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 204,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 204,
+            "n_gold": 204,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 204,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 204,
+            "n_gold": 204,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.9901960784313726,
+            "recall": 0.9901960784313726,
+            "f1": 0.9901960784313726
+          },
+          "macro": {
+            "precision": 0.989247311827957,
+            "recall": 0.989247311827957,
+            "f1": 0.989247311827957
+          },
+          "counts": {
+            "tp": 202,
+            "fp": 2,
+            "fn": 2,
+            "n_pred": 204,
+            "n_gold": 204,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 0.967741935483871
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 66,
+            "n_correct": 66,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 66,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.7121212121212122,
+          "baseline_null_macro_f1": 0.27728613569321536
+        }
+      },
+      "5": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 223,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 223,
+            "n_gold": 223,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 223,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 223,
+            "n_gold": 223,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 223,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 223,
+            "n_gold": 223,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.9910313901345291,
+            "recall": 0.9910313901345291,
+            "f1": 0.9910313901345291
+          },
+          "macro": {
+            "precision": 0.990049751243781,
+            "recall": 0.990049751243781,
+            "f1": 0.990049751243781
+          },
+          "counts": {
+            "tp": 221,
+            "fp": 2,
+            "fn": 2,
+            "n_pred": 223,
+            "n_gold": 223,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 0.9701492537313433
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 86,
+            "n_correct": 86,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 86,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.7093023255813954,
+          "baseline_null_macro_f1": 0.2766439909297052
+        }
+      },
+      "6": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 225,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 225,
+            "n_gold": 225,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 225,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 225,
+            "n_gold": 225,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 225,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 225,
+            "n_gold": 225,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.9955555555555555,
+            "recall": 0.9955555555555555,
+            "f1": 0.9955555555555555
+          },
+          "macro": {
+            "precision": 0.9947916666666666,
+            "recall": 0.9947916666666666,
+            "f1": 0.9947916666666666
+          },
+          "counts": {
+            "tp": 224,
+            "fp": 1,
+            "fn": 1,
+            "n_pred": 225,
+            "n_gold": 225,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 0.984375
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 85,
+            "n_correct": 85,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 85,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.6235294117647059,
+          "baseline_null_macro_f1": 0.25603864734299514
+        }
+      },
+      "7": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 211,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 211,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 211,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 211,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 211,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 211,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.990521327014218,
+            "recall": 0.990521327014218,
+            "f1": 0.990521327014218
+          },
+          "macro": {
+            "precision": 0.9903381642512077,
+            "recall": 0.9903381642512077,
+            "f1": 0.9903381642512077
+          },
+          "counts": {
+            "tp": 209,
+            "fp": 2,
+            "fn": 2,
+            "n_pred": 211,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 0.9710144927536232
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 64,
+            "n_correct": 64,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 64,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.546875,
+          "baseline_null_macro_f1": 0.2356902356902357
+        }
+      },
+      "8": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 216,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 216,
+            "n_gold": 216,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 216,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 216,
+            "n_gold": 216,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 216,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 216,
+            "n_gold": 216,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 216,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 216,
+            "n_gold": 216,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 73,
+            "n_correct": 73,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 73,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.684931506849315,
+          "baseline_null_macro_f1": 0.27100271002710025
+        }
+      },
+      "9": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 218,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 218,
+            "n_gold": 218,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 218,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 218,
+            "n_gold": 218,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 218,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 218,
+            "n_gold": 218,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.9908256880733946,
+            "recall": 0.9908256880733946,
+            "f1": 0.9908256880733946
+          },
+          "macro": {
+            "precision": 0.9897435897435898,
+            "recall": 0.9897435897435898,
+            "f1": 0.9897435897435898
+          },
+          "counts": {
+            "tp": 216,
+            "fp": 2,
+            "fn": 2,
+            "n_pred": 218,
+            "n_gold": 218,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 0.9692307692307692
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 87,
+            "n_correct": 87,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 87,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.6436781609195402,
+          "baseline_null_macro_f1": 0.26107226107226106
+        }
+      },
+      "10": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 219,
+            "n_gold": 219,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 219,
+            "n_gold": 219,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "counts": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 0,
+            "n_pred": 219,
+            "n_gold": 219,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.9817351598173516,
+            "recall": 0.9817351598173516,
+            "f1": 0.9817351598173516
+          },
+          "macro": {
+            "precision": 0.978494623655914,
+            "recall": 0.978494623655914,
+            "f1": 0.978494623655914
+          },
+          "counts": {
+            "tp": 215,
+            "fp": 4,
+            "fn": 4,
+            "n_pred": 219,
+            "n_gold": 219,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 1.0,
+            "Prise": 1.0,
+            "Interruption": 0.9354838709677419
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 80,
+            "n_correct": 80,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 80,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.7125,
+          "baseline_null_macro_f1": 0.2773722627737227
+        }
+      }
+    },
+    "NLP (spaCy)": {
+      "1": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9409090909090909,
+            "f1": 0.9695550351288056
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9429824561403509,
+            "f1": 0.9688249400479617
+          },
+          "counts": {
+            "tp": 207,
+            "fp": 0,
+            "fn": 13,
+            "n_pred": 207,
+            "n_gold": 220,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9064748201438849,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9409090909090909,
+            "f1": 0.9695550351288056
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9429824561403509,
+            "f1": 0.9688249400479617
+          },
+          "counts": {
+            "tp": 207,
+            "fp": 0,
+            "fn": 13,
+            "n_pred": 207,
+            "n_gold": 220,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9064748201438849,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9409090909090909,
+            "f1": 0.9695550351288056
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9429824561403509,
+            "f1": 0.9688249400479617
+          },
+          "counts": {
+            "tp": 207,
+            "fp": 0,
+            "fn": 13,
+            "n_pred": 207,
+            "n_gold": 220,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9064748201438849,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.40096618357487923,
+            "recall": 0.37727272727272726,
+            "f1": 0.3887587822014052
+          },
+          "macro": {
+            "precision": 0.3932980599647266,
+            "recall": 0.35890652557319225,
+            "f1": 0.3744940555492114
+          },
+          "counts": {
+            "tp": 83,
+            "fp": 124,
+            "fn": 137,
+            "n_pred": 207,
+            "n_gold": 220,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.5467625899280575,
+            "Prise": 0.48148148148148145,
+            "Interruption": 0.09523809523809523
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 81,
+            "n_correct": 81,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 81,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.7654320987654321,
+          "baseline_null_macro_f1": 0.2890442890442891
+        }
+      },
+      "2": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9594594594594594,
+            "f1": 0.9793103448275862
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9571428571428572,
+            "f1": 0.9770992366412213
+          },
+          "counts": {
+            "tp": 213,
+            "fp": 0,
+            "fn": 9,
+            "n_pred": 213,
+            "n_gold": 222,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9312977099236641,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9594594594594594,
+            "f1": 0.9793103448275862
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9571428571428572,
+            "f1": 0.9770992366412213
+          },
+          "counts": {
+            "tp": 213,
+            "fp": 0,
+            "fn": 9,
+            "n_pred": 213,
+            "n_gold": 222,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9312977099236641,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9594594594594594,
+            "f1": 0.9793103448275862
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9571428571428572,
+            "f1": 0.9770992366412213
+          },
+          "counts": {
+            "tp": 213,
+            "fp": 0,
+            "fn": 9,
+            "n_pred": 213,
+            "n_gold": 222,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9312977099236641,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.3145539906103286,
+            "recall": 0.30180180180180183,
+            "f1": 0.3080459770114943
+          },
+          "macro": {
+            "precision": 0.31898333103733295,
+            "recall": 0.2957983193277311,
+            "f1": 0.3065943934825839
+          },
+          "counts": {
+            "tp": 67,
+            "fp": 146,
+            "fn": 155,
+            "n_pred": 213,
+            "n_gold": 222,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.5038167938931298,
+            "Prise": 0.35714285714285715,
+            "Interruption": 0.058823529411764705
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 84,
+            "n_correct": 84,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 84,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.6666666666666666,
+          "baseline_null_macro_f1": 0.26666666666666666
+        }
+      },
+      "3": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.95260663507109,
+            "f1": 0.9757281553398058
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.954337899543379,
+            "f1": 0.9754901960784315
+          },
+          "counts": {
+            "tp": 201,
+            "fp": 0,
+            "fn": 10,
+            "n_pred": 201,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9264705882352942,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.95260663507109,
+            "f1": 0.9757281553398058
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.954337899543379,
+            "f1": 0.9754901960784315
+          },
+          "counts": {
+            "tp": 201,
+            "fp": 0,
+            "fn": 10,
+            "n_pred": 201,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9264705882352942,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.95260663507109,
+            "f1": 0.9757281553398058
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.954337899543379,
+            "f1": 0.9754901960784315
+          },
+          "counts": {
+            "tp": 201,
+            "fp": 0,
+            "fn": 10,
+            "n_pred": 201,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9264705882352942,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.373134328358209,
+            "recall": 0.35545023696682465,
+            "f1": 0.3640776699029127
+          },
+          "macro": {
+            "precision": 0.35838578726509757,
+            "recall": 0.3308435679420563,
+            "f1": 0.34360209601081815
+          },
+          "counts": {
+            "tp": 75,
+            "fp": 126,
+            "fn": 136,
+            "n_pred": 201,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.5588235294117647,
+            "Prise": 0.4375,
+            "Interruption": 0.034482758620689655
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 80,
+            "n_correct": 80,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 80,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.725,
+          "baseline_null_macro_f1": 0.2801932367149758
+        }
+      },
+      "4": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9473684210526315,
+            "f1": 0.9714285714285714
+          },
+          "counts": {
+            "tp": 192,
+            "fp": 0,
+            "fn": 12,
+            "n_pred": 192,
+            "n_gold": 204,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9142857142857143,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9473684210526315,
+            "f1": 0.9714285714285714
+          },
+          "counts": {
+            "tp": 192,
+            "fp": 0,
+            "fn": 12,
+            "n_pred": 192,
+            "n_gold": 204,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9142857142857143,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9473684210526315,
+            "f1": 0.9714285714285714
+          },
+          "counts": {
+            "tp": 192,
+            "fp": 0,
+            "fn": 12,
+            "n_pred": 192,
+            "n_gold": 204,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9142857142857143,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.390625,
+            "recall": 0.36764705882352944,
+            "f1": 0.3787878787878788
+          },
+          "macro": {
+            "precision": 0.3875295291625937,
+            "recall": 0.3521676870573305,
+            "f1": 0.36833310059116503
+          },
+          "counts": {
+            "tp": 75,
+            "fp": 117,
+            "fn": 129,
+            "n_pred": 192,
+            "n_gold": 204,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.6142857142857142,
+            "Prise": 0.3939393939393939,
+            "Interruption": 0.0967741935483871
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 66,
+            "n_correct": 66,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 66,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.7121212121212122,
+          "baseline_null_macro_f1": 0.27728613569321536
+        }
+      },
+      "5": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9730941704035875,
+            "f1": 0.9863636363636364
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9714285714285714,
+            "f1": 0.9850746268656717
+          },
+          "counts": {
+            "tp": 217,
+            "fp": 0,
+            "fn": 6,
+            "n_pred": 217,
+            "n_gold": 223,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.955223880597015,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9730941704035875,
+            "f1": 0.9863636363636364
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9714285714285714,
+            "f1": 0.9850746268656717
+          },
+          "counts": {
+            "tp": 217,
+            "fp": 0,
+            "fn": 6,
+            "n_pred": 217,
+            "n_gold": 223,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.955223880597015,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9730941704035875,
+            "f1": 0.9863636363636364
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9714285714285714,
+            "f1": 0.9850746268656717
+          },
+          "counts": {
+            "tp": 217,
+            "fp": 0,
+            "fn": 6,
+            "n_pred": 217,
+            "n_gold": 223,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.955223880597015,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.4009216589861751,
+            "recall": 0.3901345291479821,
+            "f1": 0.39545454545454545
+          },
+          "macro": {
+            "precision": 0.3995972174013653,
+            "recall": 0.379061503115651,
+            "f1": 0.38886960546106675
+          },
+          "counts": {
+            "tp": 87,
+            "fp": 130,
+            "fn": 136,
+            "n_pred": 217,
+            "n_gold": 223,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.6865671641791045,
+            "Prise": 0.46511627906976744,
+            "Interruption": 0.014925373134328358
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 86,
+            "n_correct": 86,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 86,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.7093023255813954,
+          "baseline_null_macro_f1": 0.2766439909297052
+        }
+      },
+      "6": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9422222222222222,
+            "f1": 0.9702517162471396
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9429824561403509,
+            "f1": 0.9688249400479617
+          },
+          "counts": {
+            "tp": 212,
+            "fp": 0,
+            "fn": 13,
+            "n_pred": 212,
+            "n_gold": 225,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9064748201438849,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9422222222222222,
+            "f1": 0.9702517162471396
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9429824561403509,
+            "f1": 0.9688249400479617
+          },
+          "counts": {
+            "tp": 212,
+            "fp": 0,
+            "fn": 13,
+            "n_pred": 212,
+            "n_gold": 225,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9064748201438849,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9422222222222222,
+            "f1": 0.9702517162471396
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9429824561403509,
+            "f1": 0.9688249400479617
+          },
+          "counts": {
+            "tp": 212,
+            "fp": 0,
+            "fn": 13,
+            "n_pred": 212,
+            "n_gold": 225,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9064748201438849,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.36792452830188677,
+            "recall": 0.3466666666666667,
+            "f1": 0.3569794050343249
+          },
+          "macro": {
+            "precision": 0.37128462496109554,
+            "recall": 0.3314628482972137,
+            "f1": 0.34951156721681476
+          },
+          "counts": {
+            "tp": 78,
+            "fp": 134,
+            "fn": 147,
+            "n_pred": 212,
+            "n_gold": 225,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.6330935251798561,
+            "Prise": 0.35294117647058826,
+            "Interruption": 0.0625
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 85,
+            "n_correct": 85,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 85,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.6235294117647059,
+          "baseline_null_macro_f1": 0.25603864734299514
+        }
+      },
+      "7": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9715639810426541,
+            "f1": 0.9855769230769231
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9743589743589745,
+            "f1": 0.9866666666666667
+          },
+          "counts": {
+            "tp": 205,
+            "fp": 0,
+            "fn": 6,
+            "n_pred": 205,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9600000000000001,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9715639810426541,
+            "f1": 0.9855769230769231
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9743589743589745,
+            "f1": 0.9866666666666667
+          },
+          "counts": {
+            "tp": 205,
+            "fp": 0,
+            "fn": 6,
+            "n_pred": 205,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9600000000000001,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9715639810426541,
+            "f1": 0.9855769230769231
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9743589743589745,
+            "f1": 0.9866666666666667
+          },
+          "counts": {
+            "tp": 205,
+            "fp": 0,
+            "fn": 6,
+            "n_pred": 205,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9600000000000001,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.3121951219512195,
+            "recall": 0.3033175355450237,
+            "f1": 0.30769230769230765
+          },
+          "macro": {
+            "precision": 0.30653683574879226,
+            "recall": 0.29051119472315123,
+            "f1": 0.29820350241545895
+          },
+          "counts": {
+            "tp": 64,
+            "fp": 141,
+            "fn": 147,
+            "n_pred": 205,
+            "n_gold": 211,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.6,
+            "Prise": 0.265625,
+            "Interruption": 0.028985507246376812
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 64,
+            "n_correct": 64,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 64,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.546875,
+          "baseline_null_macro_f1": 0.2356902356902357
+        }
+      },
+      "8": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9398148148148148,
+            "f1": 0.9689737470167064
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9451476793248945,
+            "f1": 0.9701149425287356
+          },
+          "counts": {
+            "tp": 203,
+            "fp": 0,
+            "fn": 13,
+            "n_pred": 203,
+            "n_gold": 216,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9103448275862069,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9398148148148148,
+            "f1": 0.9689737470167064
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9451476793248945,
+            "f1": 0.9701149425287356
+          },
+          "counts": {
+            "tp": 203,
+            "fp": 0,
+            "fn": 13,
+            "n_pred": 203,
+            "n_gold": 216,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9103448275862069,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9398148148148148,
+            "f1": 0.9689737470167064
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9451476793248945,
+            "f1": 0.9701149425287356
+          },
+          "counts": {
+            "tp": 203,
+            "fp": 0,
+            "fn": 13,
+            "n_pred": 203,
+            "n_gold": 216,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9103448275862069,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.39408866995073893,
+            "recall": 0.37037037037037035,
+            "f1": 0.38186157517899755
+          },
+          "macro": {
+            "precision": 0.3906271620312716,
+            "recall": 0.351565660944454,
+            "f1": 0.36934537868052275
+          },
+          "counts": {
+            "tp": 80,
+            "fp": 123,
+            "fn": 136,
+            "n_pred": 203,
+            "n_gold": 216,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.6482758620689656,
+            "Prise": 0.39726027397260266,
+            "Interruption": 0.0625
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 73,
+            "n_correct": 73,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 73,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.684931506849315,
+          "baseline_null_macro_f1": 0.27100271002710025
+        }
+      },
+      "9": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9770642201834863,
+            "f1": 0.988399071925754
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9747474747474748,
+            "f1": 0.9868766404199475
+          },
+          "counts": {
+            "tp": 213,
+            "fp": 0,
+            "fn": 5,
+            "n_pred": 213,
+            "n_gold": 218,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9606299212598425,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9770642201834863,
+            "f1": 0.988399071925754
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9747474747474748,
+            "f1": 0.9868766404199475
+          },
+          "counts": {
+            "tp": 213,
+            "fp": 0,
+            "fn": 5,
+            "n_pred": 213,
+            "n_gold": 218,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9606299212598425,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9770642201834863,
+            "f1": 0.988399071925754
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9747474747474748,
+            "f1": 0.9868766404199475
+          },
+          "counts": {
+            "tp": 213,
+            "fp": 0,
+            "fn": 5,
+            "n_pred": 213,
+            "n_gold": 218,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9606299212598425,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.3145539906103286,
+            "recall": 0.3073394495412844,
+            "f1": 0.3109048723897912
+          },
+          "macro": {
+            "precision": 0.31679204533924715,
+            "recall": 0.3018889156820191,
+            "f1": 0.3090471118165932
+          },
+          "counts": {
+            "tp": 67,
+            "fp": 146,
+            "fn": 151,
+            "n_pred": 213,
+            "n_gold": 218,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.5669291338582677,
+            "Prise": 0.3448275862068966,
+            "Interruption": 0.015384615384615385
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 87,
+            "n_correct": 87,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 87,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.6436781609195402,
+          "baseline_null_macro_f1": 0.26107226107226106
+        }
+      },
+      "10": {
+        "relaxed": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9497716894977168,
+            "f1": 0.9742388758782201
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9523809523809524,
+            "f1": 0.9743589743589743
+          },
+          "counts": {
+            "tp": 208,
+            "fp": 0,
+            "fn": 11,
+            "n_pred": 208,
+            "n_gold": 219,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.923076923076923,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "polarity": {
+          "micro": {
+            "precision": 1.0,
+            "recall": 0.9497716894977168,
+            "f1": 0.9742388758782201
+          },
+          "macro": {
+            "precision": 1.0,
+            "recall": 0.9523809523809524,
+            "f1": 0.9743589743589743
+          },
+          "counts": {
+            "tp": 208,
+            "fp": 0,
+            "fn": 11,
+            "n_pred": 208,
+            "n_gold": 219,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.923076923076923,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "strict": {
+          "micro": {
+            "precision": 0.9951923076923077,
+            "recall": 0.9452054794520548,
+            "f1": 0.9695550351288057
+          },
+          "macro": {
+            "precision": 0.9949494949494949,
+            "recall": 0.948051948051948,
+            "f1": 0.9696969696969697
+          },
+          "counts": {
+            "tp": 207,
+            "fp": 1,
+            "fn": 12,
+            "n_pred": 208,
+            "n_gold": 219,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.9090909090909091,
+            "Prise": 1.0,
+            "Interruption": 1.0
+          }
+        },
+        "extended": {
+          "micro": {
+            "precision": 0.38461538461538464,
+            "recall": 0.365296803652968,
+            "f1": 0.3747072599531616
+          },
+          "macro": {
+            "precision": 0.37803844900619094,
+            "recall": 0.34845691942466134,
+            "f1": 0.3621099330776751
+          },
+          "counts": {
+            "tp": 80,
+            "fp": 128,
+            "fn": 139,
+            "n_pred": 208,
+            "n_gold": 219,
+            "n_documents": 120
+          },
+          "by_type_f1": {
+            "Prescription": 0.5734265734265734,
+            "Prise": 0.4000000000000001,
+            "Interruption": 0.11290322580645161
+          }
+        },
+        "attribute_agreement": {
+          "regimen_basis": {
+            "n_pairs": 80,
+            "n_correct": 80,
+            "accuracy": 1.0
+          }
+        },
+        "regimen_basis": {
+          "n_matched": 80,
+          "n_unmatched_reference": 0,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "baseline_null_accuracy": 0.7125,
+          "baseline_null_macro_f1": 0.2773722627737227
+        }
+      }
+    }
+  }
+}
