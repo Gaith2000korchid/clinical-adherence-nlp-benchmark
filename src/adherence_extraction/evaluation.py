@@ -1,125 +1,372 @@
-"""Évaluation comparative (Precision, Recall, F1).
+"""Évaluation comparative (Precision, Recall, F1) en quatre modes.
 
-Critère de correspondance : un événement prédit est un vrai positif s'il a le
-même ``type`` et le même ``medication`` (insensible à la casse, ``None``
-accepté et comparé à ``None``) qu'un événement gold **du même document** non
-encore apparié. Appariement glouton, dans l'ordre des prédictions.
+Modes (clé d'appariement d'un événement) :
 
-Les autres attributs (dose, négation, motif...) ne sont pas pris en compte ici.
+    relaxed   type + médicament normalisé
+    polarity  relaxed + negated
+    strict    polarity + dose + frequency (Prescription et Prise)
+    extended  strict + duration (Prescription) ;
+              + quantity, date, since, adherence (Prise) ;
+              + date, reason, initiative (Interruption)
+
+Conventions (détaillées dans docs/annotation_guidelines.md, section 9) :
+
+- Appariement un à un, document par document, indépendant de l'ordre : le
+  nombre de vrais positifs d'un document est l'intersection des multiensembles
+  de clés prédites et de référence. Un doublon prédit en surnombre est un FP.
+- Les valeurs textuelles sont normalisées (casse, apostrophes, virgule décimale,
+  espace nombre-unité, espaces, ponctuation de bord) ; aucune autre équivalence.
+- ``negated`` inconnu (None) est distinct de False ; un attribut à None est
+  distinct de toute valeur.
+- Micro : TP/FP/FN cumulés. Macro : moyenne non pondérée par type, en excluant
+  les types absents des prédictions ET des références (tp + fp + fn = 0), dont
+  les métriques valent None.
+- Dénominateur nul pour une classe présente : la métrique vaut 0.0.
+
+Attributs hors des quatre modes (schéma 2.1 : ``regimen_basis``) : mesurés à
+part, sans effet sur P/R/F1, par ``attribute_agreement`` (accord sur les paires
+appariées en mode relaxed) et ``regimen_basis_analysis`` (distribution de
+référence, matrice de confusion, P/R/F1 par classe, macro-F1, accuracy,
+baseline constante ``null`` sur la même population, population commune).
 """
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Sequence, Union
+import re
+from collections import Counter, defaultdict
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 from adherence_extraction.utils import normalize_medication
 
 EVENT_TYPES = ("Prescription", "Prise", "Interruption")
+MODES = ("relaxed", "polarity", "strict", "extended")
 
-Events = List[Dict]
-# Un seul document (liste d'événements) ou un corpus (une liste par document)
+_STRICT_ATTRS = {"Prescription": ("dose", "frequency"), "Prise": ("dose", "frequency"),
+                 "Interruption": ()}
+_EXTENDED_ATTRS = {"Prescription": ("duration",),
+                   "Prise": ("quantity", "date", "since", "adherence"),
+                   "Interruption": ("date", "reason", "initiative")}
+
+# Champs comparés (en plus du type et du médicament), par mode et par type
+MODE_FIELDS: Dict[str, Dict[str, Tuple[str, ...]]] = {
+    "relaxed": {t: () for t in EVENT_TYPES},
+    "polarity": {t: ("negated",) for t in EVENT_TYPES},
+    "strict": {t: ("negated",) + _STRICT_ATTRS[t] for t in EVENT_TYPES},
+    "extended": {t: ("negated",) + _STRICT_ATTRS[t] + _EXTENDED_ATTRS[t] for t in EVENT_TYPES},
+}
+
+Events = List[Dict[str, Any]]
 EventsInput = Union[Events, Sequence[Events]]
+
+_APOSTROPHES_RE = re.compile(r"[’‘`´]")
+_DECIMAL_COMMA_RE = re.compile(r"(?<=\d),(?=\d)")
+_NUM_UNIT_RE = re.compile(r"(?<=\d)\s+(?=[^\W\d])")
+_SPACES_RE = re.compile(r"\s+")
+_EDGE_PUNCT = " \t\n.,;:!?()[]{}\"'-–—"
+
+
+def normalize_value(value: Any) -> Any:
+    """Normalise une valeur d'attribut pour la comparaison.
+
+    Les booléens et None sont renvoyés tels quels (None ≠ False) ; les chaînes
+    vides ou réduites à de la ponctuation deviennent None.
+    """
+    if value is None or isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        value = str(value)
+    if not isinstance(value, str):
+        return value
+    s = _APOSTROPHES_RE.sub("'", value.lower())
+    s = _DECIMAL_COMMA_RE.sub(".", s)
+    s = _NUM_UNIT_RE.sub("", s)
+    s = _SPACES_RE.sub(" ", s).strip(_EDGE_PUNCT)
+    return s or None
+
+
+def event_key(event: Dict[str, Any], mode: str = "relaxed") -> tuple:
+    """Clé d'appariement d'un événement pour le mode donné."""
+    if mode not in MODE_FIELDS:
+        raise ValueError(f"Mode inconnu : {mode!r} (attendu : {', '.join(MODES)})")
+    ev_type = event.get("type")
+    med = event.get("medication")
+    key: List[Any] = [ev_type, normalize_medication(med) if med else None]
+    for field in MODE_FIELDS[mode].get(ev_type, ("negated",)):
+        key.append(normalize_value(event.get(field)))
+    return tuple(key)
 
 
 def _is_corpus(x: EventsInput) -> bool:
     return any(isinstance(item, (list, tuple)) for item in x)
 
 
-def _match_key(event: Dict) -> tuple:
-    med: Optional[str] = event.get("medication")
-    return (event.get("type"), normalize_medication(med) if med else None)
+def _as_documents(predictions: EventsInput, gold: EventsInput) -> Tuple[List[Events], List[Events]]:
+    if _is_corpus(predictions) or _is_corpus(gold):
+        pred_docs, gold_docs = [list(d) for d in predictions], [list(d) for d in gold]
+        if len(pred_docs) != len(gold_docs):
+            raise ValueError(
+                f"Nombre de documents différent : {len(pred_docs)} prédits vs {len(gold_docs)} références"
+            )
+        return pred_docs, gold_docs
+    return [list(predictions)], [list(gold)]
 
 
-def _prf(tp: int, fp: int, fn: int) -> Dict[str, float]:
-    """P/R/F1 sans division par zéro.
+def match_document(preds: Events, gold: Events, mode: str = "relaxed") -> Dict[str, Dict[str, int]]:
+    """TP/FP/FN par type pour un document (appariement un à un par multiensembles)."""
+    pred_keys = Counter(event_key(p, mode) for p in preds)
+    gold_keys = Counter(event_key(g, mode) for g in gold)
+    counts: Dict[str, Dict[str, int]] = {}
 
-    Convention : s'il n'y a ni prédiction ni gold (tp = fp = fn = 0), il n'y
-    avait rien à trouver et rien n'a été inventé, donc P = R = F1 = 1.0.
-    Sinon, un dénominateur nul donne 0.0.
-    """
-    if tp + fp + fn == 0:
-        return {"precision": 1.0, "recall": 1.0, "f1": 1.0}
+    def bucket(ev_type: Any) -> Dict[str, int]:
+        return counts.setdefault(str(ev_type), {"tp": 0, "fp": 0, "fn": 0})
+
+    for key in pred_keys.keys() | gold_keys.keys():
+        n_pred, n_gold = pred_keys.get(key, 0), gold_keys.get(key, 0)
+        c = bucket(key[0])
+        tp = min(n_pred, n_gold)
+        c["tp"] += tp
+        c["fp"] += n_pred - tp
+        c["fn"] += n_gold - tp
+    return counts
+
+
+def _prf(tp: int, fp: int, fn: int) -> Dict[str, Optional[float]]:
+    if tp + fp + fn == 0:  # classe absente des deux côtés : non définie
+        return {"precision": None, "recall": None, "f1": None}
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     return {"precision": precision, "recall": recall, "f1": f1}
 
 
-def _match_document(preds: Events, gold: Events, counts: Dict[str, Dict[str, int]]) -> None:
-    """Apparie les événements d'un document et met à jour ``counts`` en place."""
-    gold_keys = [_match_key(g) for g in gold]
-    matched = [False] * len(gold)
-
-    for p in preds:
-        key = _match_key(p)
-        counts.setdefault(key[0], {"tp": 0, "fp": 0, "fn": 0})
-        for j, gk in enumerate(gold_keys):
-            if not matched[j] and gk == key:
-                matched[j] = True
-                counts[key[0]]["tp"] += 1
-                break
-        else:
-            counts[key[0]]["fp"] += 1
-
-    for gk, ok in zip(gold_keys, matched):
-        if not ok:
-            counts.setdefault(gk[0], {"tp": 0, "fp": 0, "fn": 0})
-            counts[gk[0]]["fn"] += 1
-
-
-def evaluate(predictions: EventsInput, gold: EventsInput) -> Dict:
-    """Calcule Precision / Recall / F1 global (micro) et par type d'événement.
+def evaluate(predictions: EventsInput, gold: EventsInput, mode: str = "relaxed") -> Dict[str, Any]:
+    """P/R/F1 micro, macro et par type pour un mode.
 
     Args:
-        predictions: événements prédits, soit une liste de dicts (un document),
-            soit une liste de listes (un corpus, une liste par document).
-        gold: annotations de référence, même forme que ``predictions``.
+        predictions: un document (liste d'événements) ou un corpus (liste de listes).
+        gold: références, même forme que ``predictions``.
+        mode: ``relaxed``, ``polarity``, ``strict`` ou ``extended``.
 
     Returns:
-        ``{"overall": {...}, "macro": {...}, "by_type": {type: {...}}, "counts": {...}}``
-        où chaque bloc de métriques contient ``precision``, ``recall``, ``f1`` et
-        ``by_type``/``counts`` donnent aussi ``tp``, ``fp``, ``fn``,
-        ``n_pred``, ``n_gold``.
+        ``{"mode", "fields", "micro", "overall" (alias de micro), "macro",
+        "by_type", "counts"}``. ``by_type[t]`` contient precision, recall, f1
+        (None si la classe est absente des deux côtés), tp, fp, fn, n_pred,
+        n_gold et support (= n_gold).
     """
-    if _is_corpus(predictions) or _is_corpus(gold):
-        pred_docs, gold_docs = list(predictions), list(gold)
-        if len(pred_docs) != len(gold_docs):
-            raise ValueError(
-                f"Nombre de documents différent : {len(pred_docs)} prédits vs {len(gold_docs)} gold"
-            )
-    else:
-        pred_docs, gold_docs = [list(predictions)], [list(gold)]
+    if mode not in MODE_FIELDS:
+        raise ValueError(f"Mode inconnu : {mode!r} (attendu : {', '.join(MODES)})")
+    pred_docs, gold_docs = _as_documents(predictions, gold)
 
-    # Les trois types attendus figurent toujours dans le résultat, même à zéro
     counts: Dict[str, Dict[str, int]] = {t: {"tp": 0, "fp": 0, "fn": 0} for t in EVENT_TYPES}
     for preds, golds in zip(pred_docs, gold_docs):
-        _match_document(list(preds), list(golds), counts)
+        for ev_type, c in match_document(preds, golds, mode).items():
+            total = counts.setdefault(ev_type, {"tp": 0, "fp": 0, "fn": 0})
+            for k in ("tp", "fp", "fn"):
+                total[k] += c[k]
 
-    by_type: Dict[str, Dict] = {}
+    by_type: Dict[str, Dict[str, Any]] = {}
     for ev_type, c in counts.items():
-        by_type[ev_type] = {
-            **_prf(c["tp"], c["fp"], c["fn"]),
-            **c,
-            "n_pred": c["tp"] + c["fp"],
-            "n_gold": c["tp"] + c["fn"],
-        }
+        by_type[ev_type] = {**_prf(c["tp"], c["fp"], c["fn"]), **c,
+                            "n_pred": c["tp"] + c["fp"], "n_gold": c["tp"] + c["fn"],
+                            "support": c["tp"] + c["fn"]}
 
     tp = sum(c["tp"] for c in counts.values())
     fp = sum(c["fp"] for c in counts.values())
     fn = sum(c["fn"] for c in counts.values())
+    micro = _prf(tp, fp, fn)
+    if micro["f1"] is None:  # corpus vide et aucune prédiction
+        micro = {"precision": None, "recall": None, "f1": None}
 
-    macro = {
-        m: sum(by_type[t][m] for t in EVENT_TYPES) / len(EVENT_TYPES)
+    present = [t for t, m in by_type.items() if m["f1"] is not None]
+    macro: Dict[str, Any] = {
+        m: (sum(by_type[t][m] for t in present) / len(present)) if present else None
         for m in ("precision", "recall", "f1")
     }
+    macro["classes"] = present
 
     return {
-        "overall": _prf(tp, fp, fn),  # micro-moyenne
-        "macro": macro,               # moyenne non pondérée sur les 3 types
+        "mode": mode,
+        "fields": {t: list(f) for t, f in MODE_FIELDS[mode].items()},
+        "micro": micro,
+        "overall": micro,
+        "macro": macro,
         "by_type": by_type,
-        "counts": {
-            "tp": tp, "fp": fp, "fn": fn,
-            "n_pred": tp + fp, "n_gold": tp + fn,
-            "n_documents": len(pred_docs),
-        },
+        "counts": {"tp": tp, "fp": fp, "fn": fn, "n_pred": tp + fp, "n_gold": tp + fn,
+                   "n_documents": len(pred_docs)},
     }
+
+
+def evaluate_all(predictions: EventsInput, gold: EventsInput,
+                 modes: Sequence[str] = MODES) -> Dict[str, Dict[str, Any]]:
+    """Évalue dans chacun des modes demandés."""
+    return {mode: evaluate(predictions, gold, mode) for mode in modes}
+
+
+# Attributs évalués hors des quatre modes (schéma 2.1)
+EXTRA_FIELDS = ("regimen_basis",)
+
+
+def relaxed_pairs(predictions: EventsInput, gold: EventsInput) -> List[Tuple[int, int, Dict[str, Any], Dict[str, Any]]]:
+    """Paires (document, indice de référence, référence, prédiction) du mode relaxed.
+
+    Dans chaque document, les événements de même clé relaxed (type +
+    médicament) sont appariés un à un dans leur ordre d'apparition ; les
+    références sans prédiction de même clé ne figurent pas dans le résultat.
+    """
+    pred_docs, gold_docs = _as_documents(predictions, gold)
+    pairs: List[Tuple[int, int, Dict[str, Any], Dict[str, Any]]] = []
+    for d, (preds, golds) in enumerate(zip(pred_docs, gold_docs)):
+        by_key: Dict[tuple, List[Dict[str, Any]]] = defaultdict(list)
+        for p in preds:
+            by_key[event_key(p, "relaxed")].append(p)
+        for j, g in enumerate(golds):
+            bucket = by_key.get(event_key(g, "relaxed"))
+            if bucket:
+                pairs.append((d, j, g, bucket.pop(0)))
+    return pairs
+
+
+def attribute_agreement(predictions: EventsInput, gold: EventsInput,
+                        fields: Sequence[str] = EXTRA_FIELDS) -> Dict[str, Dict[str, Any]]:
+    """Accord attribut par attribut sur les paires appariées en mode relaxed.
+
+    Seuls les types de référence qui portent l'attribut sont comptés. Renvoie,
+    par champ : ``n_pairs``, ``n_correct``, ``accuracy`` (None si aucune
+    paire) et ``confusion`` (``"référence -> prédiction"`` : effectif).
+    """
+    out: Dict[str, Dict[str, Any]] = {f: {"n_pairs": 0, "n_correct": 0, "confusion": Counter()}
+                                      for f in fields}
+    for _, _, g, p in relaxed_pairs(predictions, gold):
+        for f in fields:
+            if f not in g:
+                continue
+            gv, pv = normalize_value(g.get(f)), normalize_value(p.get(f))
+            out[f]["n_pairs"] += 1
+            out[f]["n_correct"] += int(gv == pv)
+            out[f]["confusion"][f"{gv} -> {pv}"] += 1
+    for f, r in out.items():
+        r["accuracy"] = r["n_correct"] / r["n_pairs"] if r["n_pairs"] else None
+        r["confusion"] = dict(sorted(r["confusion"].items()))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Analyse indépendante d'un attribut catégoriel (regimen_basis)
+# ---------------------------------------------------------------------------
+
+REGIMEN_BASIS_LABELS = ("null", "prescribed", "reported_actual")
+
+
+def _label(value: Any) -> str:
+    v = normalize_value(value)
+    return "null" if v is None else str(v)
+
+
+def classification_report(pairs: Sequence[Tuple[str, str]],
+                          labels: Sequence[str] = REGIMEN_BASIS_LABELS) -> Dict[str, Any]:
+    """Accuracy, P/R/F1 par classe, macro-F1 et matrice de confusion.
+
+    ``pairs`` : couples (référence, prédiction) déjà convertis en étiquettes
+    (None -> "null", qui est une classe à part entière). Une étiquette
+    inattendue est ajoutée aux classes. Macro-F1 : moyenne non pondérée des
+    classes définies (tp + fp + fn > 0), même convention que ``evaluate``.
+    """
+    labels = list(labels)
+    for g, p in pairs:
+        for v in (g, p):
+            if v not in labels:
+                labels.append(v)
+    confusion = {g: {p: 0 for p in labels} for g in labels}
+    for g, p in pairs:
+        confusion[g][p] += 1
+    per_class: Dict[str, Dict[str, Any]] = {}
+    for c in labels:
+        tp = confusion[c][c]
+        fn = sum(confusion[c].values()) - tp
+        fp = sum(confusion[g][c] for g in labels) - tp
+        per_class[c] = {"support": tp + fn, "predicted": tp + fp, "tp": tp, "fp": fp, "fn": fn,
+                        **_prf(tp, fp, fn)}
+    defined = [r["f1"] for r in per_class.values() if r["f1"] is not None]
+    n = len(pairs)
+    return {
+        "n": n,
+        "accuracy": sum(confusion[c][c] for c in labels) / n if n else None,
+        "macro_f1": sum(defined) / len(defined) if defined else None,
+        "per_class": per_class,
+        "confusion": confusion,
+    }
+
+
+def regimen_basis_analysis(predictions_by_extractor: Dict[str, Sequence[Events]],
+                           gold_docs: Sequence[Events], field: str = "regimen_basis",
+                           labels: Sequence[str] = REGIMEN_BASIS_LABELS) -> Dict[str, Any]:
+    """Analyse indépendante d'un attribut catégoriel hors des quatre modes.
+
+    Population de référence : tous les événements de référence qui portent le
+    champ (Prise pour ``regimen_basis``). Pour chaque extracteur, l'attribut
+    n'est comparable que sur les références appariées en mode relaxed ; les
+    références non appariées sont comptées à part. Chaque extracteur est
+    comparé à une baseline constante prédisant ``null`` sur la MÊME population.
+    Comme les populations appariées diffèrent d'un extracteur à l'autre, la
+    section ``common`` recalcule tout sur l'intersection des références
+    appariées par tous les extracteurs.
+    """
+    gold_docs = [list(d) for d in gold_docs]
+    ref_ids = [(d, j) for d, doc in enumerate(gold_docs) for j, g in enumerate(doc) if field in g]
+    gold_label = {(d, j): _label(gold_docs[d][j].get(field)) for d, j in ref_ids}
+    field_types = {gold_docs[d][j].get("type") for d, j in ref_ids}
+
+    def distribution(ids: Sequence[Tuple[int, int]]) -> Dict[str, int]:
+        c = Counter(gold_label[i] for i in ids)
+        return {lab: c.get(lab, 0) for lab in list(labels) + sorted(set(c) - set(labels))}
+
+    def with_baseline(ids: Sequence[Tuple[int, int]], pred_label: Dict[Tuple[int, int], str]) -> Dict[str, Any]:
+        rep = classification_report([(gold_label[i], pred_label[i]) for i in ids], labels)
+        base = classification_report([(gold_label[i], "null") for i in ids], labels)
+        return {
+            "report": rep,
+            "baseline_null": {k: base[k] for k in ("n", "accuracy", "macro_f1", "per_class")},
+            "delta_vs_baseline": {
+                k: (rep[k] - base[k]) if rep[k] is not None and base[k] is not None else None
+                for k in ("accuracy", "macro_f1")
+            },
+        }
+
+    out: Dict[str, Any] = {
+        "field": field,
+        "population": "événements de référence portant le champ, appariés en mode relaxed",
+        "n_reference_events": len(ref_ids),
+        "reference_distribution": distribution(ref_ids),
+        "baseline_null_all_references": {
+            k: v for k, v in classification_report([(gold_label[i], "null") for i in ref_ids],
+                                                   labels).items() if k != "confusion"
+        },
+        "extractors": {},
+    }
+    matched_by_ext: Dict[str, Dict[Tuple[int, int], str]] = {}
+    for name, preds in predictions_by_extractor.items():
+        pred_label: Dict[Tuple[int, int], str] = {}
+        n_pred_field = 0
+        for d, j, g, p in relaxed_pairs(list(preds), gold_docs):
+            if field in g:
+                pred_label[(d, j)] = _label(p.get(field))
+        for doc in preds:
+            n_pred_field += sum(1 for p in doc if p.get("type") in field_types)
+        matched = [i for i in ref_ids if i in pred_label]
+        matched_by_ext[name] = pred_label
+        out["extractors"][name] = {
+            "n_matched": len(matched),
+            "n_unmatched_reference": len(ref_ids) - len(matched),
+            "n_predicted_events_with_field": n_pred_field,
+            "n_unmatched_predicted": n_pred_field - len(matched),
+            "matched_reference_distribution": distribution(matched),
+            **with_baseline(matched, pred_label),
+        }
+    common = [i for i in ref_ids if all(i in m for m in matched_by_ext.values())]
+    out["common"] = {
+        "description": "références appariées par TOUS les extracteurs (même population)",
+        "n": len(common),
+        "reference_distribution": distribution(common),
+        "extractors": {name: with_baseline(common, m) for name, m in matched_by_ext.items()},
+    }
+    return out
