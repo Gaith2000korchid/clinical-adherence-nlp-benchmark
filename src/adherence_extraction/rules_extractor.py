@@ -9,13 +9,16 @@ Pipeline (pur Python + ``re``, aucun appel externe) :
 3. Détection des déclencheurs d'événements (Prescription / Prise / Interruption).
 4. Rattachement de chaque médicament au déclencheur qui le précède dans la
    phrase (ou au plus proche avant, ex. « Kardégic : arrêt hier »).
-5. Extraction des attributs dans le segment de l'événement (dose, fréquence,
-   durée, date, motif...) et détection de la négation.
+5. Extraction des attributs dans le segment propre à chaque médicament (du
+   déclencheur, ou du médicament, jusqu'au médicament suivant) : dose,
+   quantité, fréquence, durée, date, motif... et détection de la négation.
+6. Les propositions hypothétiques (« à discuter », « pourra être envisagé »)
+   sont ignorées.
 
-Chaque événement suit le schéma des annotations de
-``scripts/generate_synthetic_data.py`` : ``type``, ``medication``,
-``negated``, ``evidence`` (phrase source + offsets), ``medication_span`` et
-des champs propres au type.
+Schéma de sortie v2 (docs/annotation_guidelines.md) : ``type``,
+``medication``, attributs du type (null si absents), ``negated``,
+``evidence`` et ``medication_span``. L'observance et l'initiative ne sont
+renseignées que sur indice explicite.
 """
 
 from __future__ import annotations
@@ -132,6 +135,7 @@ TRIGGERS: Dict[str, List[str]] = {
     "Interruption": [
         r"\barr[êe]t(?:é|ée|er)?\b(?!\s+de\s+travail)",
         r"\ba\s+arrêté\b",
+        r"\barr[êe]tons\b",
         r"\binterromp(?:u|ue|re|t)\b",
         r"\binterruption\b",
         r"\bstopp?(?:é|ée)?\b",
@@ -151,7 +155,10 @@ _NEG_LEFT_RE = re.compile(
     r"|\bjamais\b"
     r"|\baucun(?:e)?\b"
     r"|\bsans\s*$"
-    r"|\bnon\s*$",
+    r"|\bnon\s*$"
+    # refus du patient (« refuse de prendre ») et omission (« a oublié sa prise »)
+    r"|\brefus\w*\s+de\s*$"
+    r"|\boubli(?:é|ée)\s+(?:sa|la|une|de|d['’])\s*$",
     re.IGNORECASE,
 )
 # « ne prend pas », « n'a pas pris » : particule avant, forclusif après
@@ -181,10 +188,32 @@ _FREQ_CORE = (
     r"|si\s+T°\s*>\s*[\d,.]+\s*°?C?"
     r"|toutes\s+les\s+\d+\s*h\b"
     r"|/\s*\d+\s*h\b"
-    r"|ce\s+matin"
 )
-_FREQ_RE = re.compile(
-    rf"(?:\d+\s*(?:cp|gél|comprimés?|gélules?|sachets?|inj|injections?)\s+)?(?:{_FREQ_CORE})",
+# Fréquence = rythme posologique. « ce matin », « hier soir » sont des dates.
+_FREQ_RE = re.compile(rf"(?<![\wÀ-ÿ])(?:{_FREQ_CORE})", re.IGNORECASE)
+
+# Quantité d'unités administrées (distincte de la dose unitaire)
+_QUANTITY_RE = re.compile(
+    r"(?<![\wÀ-ÿ,.])\d+(?:\s+à\s+\d+)?\s*(?:cp|gél|comprimés?|gélules?|sachets?|inj|injections?)"
+    r"(?![\wÀ-ÿ])",
+    re.IGNORECASE,
+)
+
+# Date d'une prise effective (les formes « depuis ... » relèvent de ``since``)
+_INTAKE_DATE_RE = re.compile(
+    r"\bavant-hier\b|\bhier(?:\s+(?:soir|matin))?\b|\bce\s+(?:matin|soir|midi)\b"
+    r"|\baujourd['’]hui\b"
+    r"|\bil\s+y\s+a\s+(?:\d+|une?|quelques)\s+(?:jours?|semaines?|mois|ans?)\b"
+    r"|\ble\s+\d{1,2}/\d{1,2}(?:/\d{2,4})?",
+    re.IGNORECASE,
+)
+
+# Propositions hypothétiques / envisagées : non extraites
+_HYPOTHETICAL_RE = re.compile(
+    r"\bdiscut\w*|\benvisag\w*|\bpourr(?:a|ait|ont)\s+être\b|\béventuel\w*"
+    r"|\bà\s+(?:discuter|envisager|rediscuter)\b|\bsi\s+nécessaire\b"
+    # traitement seulement proposé : aucune prescription réalisée
+    r"|\bpropos(?:é|ée|és|ées|er)\b",
     re.IGNORECASE,
 )
 
@@ -201,7 +230,8 @@ _SINCE_RE = re.compile(r"\bdepuis\s+[^,.;()]+", re.IGNORECASE)
 
 _MONTHS = r"janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
 _DATE_RE = re.compile(
-    r"\bavant-hier\b|\bhier\b|\bce\s+matin\b|\baujourd['’]hui\b"
+    r"\bavant-hier\b|\bhier(?:\s+(?:soir|matin))?\b|\bce\s+(?:matin|soir|jour)\b"
+    r"|\baujourd['’]hui\b"
     r"|\bil\s+y\s+a\s+(?:\d+|une?|quelques)\s+(?:jours?|semaines?|mois|ans?)\b"
     r"|\ble\s+\d{1,2}/\d{1,2}(?:/\d{2,4})?"
     rf"|\ble\s+\d{{1,2}}(?:er)?\s+(?:{_MONTHS})(?:\s+\d{{4}})?"
@@ -221,15 +251,41 @@ _REASON_RE = re.compile(
 _PAREN_RE = re.compile(r"\((?P<reason>[^)]+)\)")
 _NO_REASON_RE = re.compile(r"non\s+précisé|inconnu", re.IGNORECASE)
 
+# Initiative : uniquement si le décideur est explicite (schéma 2.1, guide §7).
+# « a interrompu », un oubli, un coût... ne suffisent pas ; un refus ne vaut
+# « patient » que s'il est attribué explicitement au patient.
 _PATIENT_INITIATIVE_RE = re.compile(
-    r"initiative\s+du\s+patient|de\s+(?:lui|elle)-même|\ba\s+interrompu\b|auto-?arr[êe]t"
-    r"|spontanément|\boubli|décision\s+du\s+patient|coût|rupture\s+de\s+stock|refus"
-    r"|voyage|projet\s+de\s+grossesse",
+    r"initiative\s+du\s+patient|de\s+(?:lui|elle)-même|auto-?arr[êe]t|décision\s+du\s+patient"
+    r"|refus\w*\s+(?:du|de\s+la)\s+patiente?|refus[^.;]*?\bpar\s+(?:le|la)\s+patiente?"
+    r"|\b(?:patiente?|il|elle)\s+refuse",
+    re.IGNORECASE,
+)
+_DOCTOR_INITIATIVE_RE = re.compile(
+    r"\bnous\s+arr[êe]tons\b|initiative\s+du\s+médecin|décision\s+médicale|sur\s+avis\s+médical",
+    re.IGNORECASE,
+)
+# Observance « nulle » : absence complète (jamais / sur une période) d'un
+# traitement attendu (prescrit, « son traitement »), cf. guide §6.
+_EXPECTED_TREATMENT_RE = re.compile(
+    r"\bson\s+traitement\b|\bmalgré\s+l['’]ordonnance\b|\bprescrite?s?\b", re.IGNORECASE)
+_COMPLETE_ABSENCE_RE = re.compile(r"\bjamais\b|\bdepuis\b", re.IGNORECASE)
+# regimen_basis : posologie prescrite / théorique vs prise réellement rapportée
+_PRESCRIBED_REGIMEN_RE = re.compile(
+    r"\ben\s+théorie\b|\bthéorique\b|\bmalgré\s+l['’]ordonnance\b|\bselon\s+l['’]ordonnance\b"
+    r"|\bposologie\s+prescrite\b", re.IGNORECASE)
+_ACTUAL_INTAKE_RE = re.compile(
+    r"\bprend\b|\ba\s+pris\b|\bdernière\s+prise\b|\bprise\s+régulière\b", re.IGNORECASE)
+# Prise ponctuelle effectivement rapportée (dose réellement prise, même si les
+# prises sont par ailleurs irrégulières ; arbitrage 3, guide §6.1)
+_PUNCTUAL_INTAKE_RE = re.compile(r"\ba\s+pris\b|\bdernière\s+prise\b|\ba\s+reçu\b", re.IGNORECASE)
+# Observance : uniquement sur énoncé explicite (cf. guide, section 6)
+_GOOD_ADHERENCE_RE = re.compile(
+    r"\bprend\s+bien\b|\bprise\s+régulière\b|\bbonne\s+observance\b"
+    r"|\bobservance\s+(?:correcte|bonne|satisfaisante)\b",
     re.IGNORECASE,
 )
 _PARTIAL_RE = re.compile(r"\boublis?\b|irrégul|partielle|mauvaise\s+observance|prises?\s+manquées?",
                          re.IGNORECASE)
-_EFFECTIVE_RE = re.compile(r"\ba\s+pris\b|\bdernière\s+prise\b", re.IGNORECASE)
 
 # Fin de phrase : ponctuation + espace + majuscule, sauf après « M. »
 _SENT_SPLIT_RE = re.compile(r"(?<!\bM\.)(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ])|\n+")
@@ -343,13 +399,58 @@ def _extract_reason(segment: str) -> Optional[str]:
     return reason
 
 
+def _adherence(context: str, negated: bool) -> Optional[str]:
+    """Observance énoncée dans le texte, sinon None (jamais « bonne » par défaut).
+
+    Une prise niée ne vaut « nulle » que si l'absence de prise d'un traitement
+    attendu est complète et documentée (« n'a jamais pris … malgré
+    l'ordonnance », « ne prend pas son traitement … depuis … »).
+    """
+    if negated:
+        if _EXPECTED_TREATMENT_RE.search(context) and _COMPLETE_ABSENCE_RE.search(context):
+            return "nulle"
+        return None
+    if _PARTIAL_RE.search(context):
+        return "partielle"
+    if _GOOD_ADHERENCE_RE.search(context):
+        return "bonne"
+    return None
+
+
+def _regimen_basis(context: str, negated: bool, has_regimen: bool) -> Optional[str]:
+    """Base de la dose / fréquence décrite : prescrite, réellement prise, ou inconnue."""
+    if not has_regimen:
+        return None
+    if _PRESCRIBED_REGIMEN_RE.search(context):
+        return "prescribed"
+    if negated:
+        return None
+    if _PARTIAL_RE.search(context):
+        # prise irrégulière : la dose n'est « réelle » que si une prise effective
+        # est explicitement rapportée ; posologie habituelle + irrégularité : null
+        return "reported_actual" if _PUNCTUAL_INTAKE_RE.search(context) else None
+    return "reported_actual" if _ACTUAL_INTAKE_RE.search(context) else None
+
+
+def _initiative(context: str, reason: Optional[str], negated: bool) -> Optional[str]:
+    """Initiative énoncée dans le texte, sinon None (jamais « médecin » par défaut)."""
+    if negated:  # pas d'arrêt, pas d'initiateur
+        return None
+    if _PATIENT_INITIATIVE_RE.search(context):
+        return "patient"
+    if _DOCTOR_INITIATIVE_RE.search(context):
+        return "médecin"
+    return None
+
+
 def _build_event(ev_type: str, med: Optional[_Span], segment: str, context: str,
                  negated: bool, sent: _Span) -> Dict:
-    """``segment`` : déclencheur -> déclencheur suivant (attributs chiffrés) ;
-    ``context`` : idem, élargi à gauche jusqu'au déclencheur précédent
-    (indices qualitatifs : « Dernière prise », « de lui-même »...)."""
+    """``segment`` : portion propre au médicament (attributs chiffrés) ;
+    ``context`` : déclencheur précédent -> fin du segment (indices
+    qualitatifs : « Prend bien », « de lui-même »...)."""
     dose = _first(_DOSE_RE, segment)
     freq = _first(_FREQ_RE, segment)
+    quantity = _first(_QUANTITY_RE, segment)
     event: Dict = {
         "type": ev_type,
         "medication": med.text if med else None,
@@ -357,31 +458,27 @@ def _build_event(ev_type: str, med: Optional[_Span], segment: str, context: str,
     if ev_type == "Prescription":
         event.update({
             "dose": dose,
+            "quantity": quantity,
             "frequency": freq,
-            "posology": f"{dose} {freq}" if dose and freq else None,
             "duration": _first(_DURATION_RE, segment),
         })
     elif ev_type == "Prise":
-        if negated:
-            adherence = "nulle"
-        elif _PARTIAL_RE.search(context):
-            adherence = "partielle"
-        elif _EFFECTIVE_RE.search(context):
-            adherence = "prise effective"
-        else:
-            adherence = "bonne"
         event.update({
             "dose": dose,
+            "quantity": quantity,
             "frequency": freq,
-            "posology": f"{dose} {freq}" if dose and freq else None,
+            "date": _first(_INTAKE_DATE_RE, segment),
             "since": _first(_SINCE_RE, segment),
-            "adherence": adherence,
+            "adherence": _adherence(context, negated),
+            "regimen_basis": _regimen_basis(context, negated, any((dose, freq, quantity))),
         })
     else:  # Interruption
+        # interruption non réalisée : le contexte clinique n'est pas un motif
+        reason = None if negated else _extract_reason(segment)
         event.update({
             "date": _first(_DATE_RE, segment),
-            "reason": _extract_reason(segment),
-            "initiative": "patient" if _PATIENT_INITIATIVE_RE.search(context) else "médecin",
+            "reason": reason,
+            "initiative": _initiative(context, reason, negated),
         })
     event["negated"] = negated
     event["evidence"] = {"start": sent.start, "end": sent.end, "text": sent.text}
@@ -390,10 +487,18 @@ def _build_event(ev_type: str, med: Optional[_Span], segment: str, context: str,
     return event
 
 
+def _is_hypothetical(sentence: str, trig: _Trigger) -> bool:
+    """Le déclencheur est-il dans une proposition hypothétique / envisagée ?"""
+    start = max(sentence.rfind(sep, 0, trig.start) for sep in ",;") + 1
+    ends = [i for i in (sentence.find(sep, trig.end) for sep in ",;") if i >= 0]
+    end = min(ends) if ends else len(sentence)
+    return bool(_HYPOTHETICAL_RE.search(sentence[start:end]))
+
+
 def _extract_from_sentence(sent: _Span) -> List[Dict]:
     s = sent.text
     meds = find_medications(s)
-    triggers = find_triggers(s)
+    triggers = [t for t in find_triggers(s) if not _is_hypothetical(s, t)]
     if not triggers:
         return []
 
@@ -428,10 +533,18 @@ def _extract_from_sentence(sent: _Span) -> List[Dict]:
         seg_end = triggers[kept[rank + 1]].start if rank + 1 < len(kept) else len(s)
         prev_end = triggers[kept[rank - 1]].end if rank > 0 else 0
         negated = _is_negated(s, trig, prev_end)
-        for med in assigned[i]:
-            seg_start = min(trig.start, med.start) if med else trig.start
-            segment = s[seg_start:seg_end]
-            context = s[prev_end:seg_end]
+        group = assigned[i]
+        for k, med in enumerate(group):
+            # Segment propre au médicament : il s'arrête au médicament suivant
+            # pour ne pas lui attribuer la dose d'un autre (« X 5 mg et Y 10 mg »).
+            if med is None:
+                seg_start, med_end = trig.start, seg_end
+            else:
+                seg_start = min(trig.start, med.start) if k == 0 else med.start
+                nxt = [m.start for m in meds if m.start > med.start]
+                med_end = min([seg_end] + nxt)
+            segment = s[seg_start:med_end]
+            context = s[prev_end:med_end]
             events.append(_build_event(trig.type, med, segment, context, negated, sent))
     return events
 
