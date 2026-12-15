@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from adherence_extraction.evaluation import regimen_basis_analysis  # noqa: E402
+from adherence_extraction.evaluation import EVALUATOR_VERSION, regimen_basis_analysis  # noqa: E402
 from run_benchmark import portable_path, print_regimen_analysis  # noqa: E402
 
 
@@ -65,6 +65,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     print_regimen_analysis(analysis)
     if args.output:
         out = {"warning": "Données synthétiques : ces chiffres ne mesurent pas la généralisation.",
+               "evaluator_version": EVALUATOR_VERSION,
                "sources": [portable_path(p) for p in args.reports],
                "corpus": merged["corpus"], "analysis": analysis}
         args.output.parent.mkdir(parents=True, exist_ok=True)

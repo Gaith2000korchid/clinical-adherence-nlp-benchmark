@@ -182,7 +182,7 @@ Le script calcule :
 | `strict` | + même dose et même fréquence (Prescription, Prise) |
 | `extended` | + durée (Prescription) ; quantité, date, ancienneté, observance (Prise) ; date, motif, initiative (Interruption) |
 
-L'appariement est un à un, par document et indépendant de l'ordre ; un doublon prédit compte comme faux positif. La macro-moyenne exclut les types absents à la fois des prédictions et des références. Limitations assumées en 2.1 : la quantité des Prescriptions n'est pas évaluée en mode `extended`, et `regimen_basis` est hors des quatre modes. Les conventions complètes sont dans [docs/annotation_guidelines.md](docs/annotation_guidelines.md#9-conventions-dévaluation-srcadherence_extractionevaluationpy).
+L'appariement est un à un, par document et indépendant de l'ordre ; un doublon prédit compte comme faux positif. La macro-moyenne exclut les types absents à la fois des prédictions et des références. Pour `regimen_basis`, les paires référence / prédiction sont formées sans dépendre de l'ordre des listes (évaluateur 1.1.0) : positions d'`evidence`, puis de `medication_span`, puis accord des autres attributs, sans jamais utiliser `regimen_basis` lui-même. Les cas indécidables sont exclus et comptés à part. Limitations assumées en 2.1 : la quantité des Prescriptions n'est pas évaluée en mode `extended`, et `regimen_basis` est hors des quatre modes. Les conventions complètes sont dans [docs/annotation_guidelines.md](docs/annotation_guidelines.md#9-conventions-dévaluation-srcadherence_extractionevaluationpy).
 
 ## Tests
 
@@ -236,7 +236,7 @@ Sur les graines 1 à 10 (120 textes chacune, `run_multiseed.py`) :
 
 ### `regimen_basis` (hors des quatre modes)
 
-Population : les 66 Prises de référence, réparties en 43 `null`, 17 `reported_actual` et 6 `prescribed`. Les trois extracteurs apparient les 66 Prises (aucune référence non appariée), donc la comparaison porte sur la même population. La baseline constante « toujours `null` » obtient une accuracy de 0.652 et une macro-F1 de 0.263.
+Population : les 66 Prises de référence, réparties en 43 `null`, 17 `reported_actual` et 6 `prescribed`. Les trois extracteurs apparient les 66 Prises, sans référence non appariée ni paire ambiguë : la comparaison porte donc sur la même population. Ces chiffres sont calculés avec l'évaluateur 1.1.0 et identiques à ceux de la version 1.0.0, qui dépendait de l'ordre des prédictions. La baseline constante « toujours `null` » obtient une accuracy de 0.652 et une macro-F1 de 0.263.
 
 | Extracteur | Accuracy | Macro-F1 | F1 `null` | F1 `prescribed` | F1 `reported_actual` |
 | --- | --- | --- | --- | --- | --- |

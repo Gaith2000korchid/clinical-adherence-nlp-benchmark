@@ -25,7 +25,8 @@ Conventions (détaillées dans docs/annotation_guidelines.md, section 9) :
 
 Attributs hors des quatre modes (schéma 2.1 : ``regimen_basis``) : mesurés à
 part, sans effet sur P/R/F1, par ``attribute_agreement`` (accord sur les paires
-appariées en mode relaxed) et ``regimen_basis_analysis`` (distribution de
+appariées en mode relaxed par ``match_attribute_pairs``, appariement
+déterministe et indépendant de l'ordre, cf. ``EVALUATOR_VERSION``) et ``regimen_basis_analysis`` (distribution de
 référence, matrice de confusion, P/R/F1 par classe, macro-F1, accuracy,
 baseline constante ``null`` sur la même population, population commune).
 """
@@ -205,40 +206,197 @@ def evaluate_all(predictions: EventsInput, gold: EventsInput,
 # Attributs évalués hors des quatre modes (schéma 2.1)
 EXTRA_FIELDS = ("regimen_basis",)
 
+# Version de l'évaluateur (consignée dans les rapports) :
+#   1.0.0  appariement des attributs dans l'ordre des listes (bucket.pop(0)) :
+#          résultats dépendant de l'ordre des prédictions (archives antérieures
+#          au 2026-12-15, cf. results/*/README.md) ;
+#   1.1.0  appariement déterministe, indépendant de l'ordre, fondé sur les
+#          positions textuelles ; ambiguïtés irréductibles décidées au niveau
+#          du groupe (composantes de paires de même coût), exclues et comptées.
+# Les quatre modes (P/R/F1) ne dépendent pas de l'appariement des attributs :
+# ils sont identiques dans les deux versions.
+EVALUATOR_VERSION = "1.1.0"
 
-def relaxed_pairs(predictions: EventsInput, gold: EventsInput) -> List[Tuple[int, int, Dict[str, Any], Dict[str, Any]]]:
-    """Paires (document, indice de référence, référence, prédiction) du mode relaxed.
+_INF = float("inf")
+
+
+def _positions(event: Dict[str, Any], key: str) -> Optional[Tuple[int, int]]:
+    span = event.get(key)
+    if isinstance(span, dict) and isinstance(span.get("start"), int) and isinstance(span.get("end"), int):
+        return span["start"], span["end"]
+    return None
+
+
+def _evidence_text(event: Dict[str, Any]) -> Optional[str]:
+    ev = event.get("evidence")
+    text = ev.get("text") if isinstance(ev, dict) else ev if isinstance(ev, str) else None
+    return normalize_value(text) if text else None
+
+
+def _pair_cost(g: Dict[str, Any], p: Dict[str, Any], exclude: Sequence[str]) -> tuple:
+    """Coût d'appariement (plus petit = meilleur), sans jamais lire les champs ``exclude``.
+
+    1. ``evidence`` : positions qui se recouvrent, ou à défaut textes normalisés
+       égaux -> (0, 0) ; information absente d'un côté -> (1, 0) ; positions
+       disjointes -> (2, écart en caractères) ; textes différents -> (2, 0).
+    2. ``medication_span`` : (0, |Δdébut| + |Δfin|) si présent des deux côtés,
+       sinon (1, 0).
+    3. nombre de désaccords sur les attributs du mode extended du type
+       (dont ``negated``), hors ``exclude``.
+    """
+    gi, pi = _positions(g, "evidence"), _positions(p, "evidence")
+    if gi and pi:
+        gap = max(gi[0], pi[0]) - min(gi[1], pi[1])
+        ev = (0, 0) if gap < 0 else (2, gap + 1)
+    else:
+        gt, pt = _evidence_text(g), _evidence_text(p)
+        ev = (1, 0) if gt is None or pt is None else ((0, 0) if gt == pt else (2, 0))
+    gs, ps = _positions(g, "medication_span"), _positions(p, "medication_span")
+    sp = (0, abs(gs[0] - ps[0]) + abs(gs[1] - ps[1])) if gs and ps else (1, 0)
+    fields = [f for f in MODE_FIELDS["extended"].get(g.get("type"), ("negated",)) if f not in exclude]
+    attr = sum(normalize_value(g.get(f)) != normalize_value(p.get(f)) for f in fields)
+    return ev, sp, attr
+
+
+def _canonical_key(event: Dict[str, Any], exclude: Sequence[str]) -> tuple:
+    """Clé de départage indépendante de l'ordre des listes et des champs ``exclude``."""
+    content = {k: normalize_value(v) for k, v in event.items()
+               if k not in exclude and k not in ("evidence", "medication_span")}
+    return (_positions(event, "evidence") or (-1, -1), _positions(event, "medication_span") or (-1, -1),
+            _evidence_text(event) or "", repr(sorted(content.items(), key=lambda kv: kv[0])))
+
+
+def _match_group(golds: List[Tuple[int, Dict[str, Any]]], preds: List[Dict[str, Any]],
+                 fields: Sequence[str]) -> List[Tuple[int, Dict[str, Any], Dict[str, Any], frozenset]]:
+    """Appariement glouton déterministe d'un groupe (même type + médicament).
+
+    Les paires candidates sont traitées par niveau de coût croissant. À
+    chaque niveau, on retient, dans l'ordre (clé canonique de la référence,
+    clé canonique de la prédiction), les paires de ce coût dont ni la
+    référence ni la prédiction ne sont déjà prises (même résultat que le tri
+    global par (coût, clés)).
+
+    Ambiguïté, décidée au niveau du groupe et non paire par paire : à chaque
+    niveau, les paires disponibles de ce coût forment un graphe biparti dont
+    on prend les composantes connexes. À l'intérieur d'une composante, le
+    choix entre paires de même coût est arbitraire. Une composante n'est
+    **décisive** pour un champ que si toutes ses références portent la même
+    valeur, toutes ses prédictions la même valeur, et qu'aucun de ses
+    événements n'est « contaminé » : le résultat (référence -> prédiction) est
+    alors le même quel que soit le choix (doublons exacts, par exemple).
+    Sinon, toutes les paires retenues dans la composante sont ambiguës pour
+    ce champ, et ses événements restés libres sont contaminés : une paire
+    formée plus tard avec eux est elle aussi ambiguë, de sorte qu'une
+    décision arbitraire antérieure ne rend jamais une paire ultérieure
+    artificiellement certaine. Règle conservatrice : une composante non
+    uniforme est exclue même si, par exception, toutes ses affectations
+    donnaient le même résultat.
+    """
+    cost = {(a, b): _pair_cost(g, p, fields) for a, (_, g) in enumerate(golds) for b, p in enumerate(preds)}
+    gkey = [_canonical_key(g, fields) for _, g in golds]
+    pkey = [_canonical_key(p, fields) for p in preds]
+    gval = [{f: normalize_value(g.get(f)) for f in fields} for _, g in golds]
+    pval = [{f: normalize_value(p.get(f)) for f in fields} for p in preds]
+    tainted_g = {f: set() for f in fields}
+    tainted_p = {f: set() for f in fields}
+    used_g, used_p, out = set(), set(), []
+    for c in sorted(set(cost.values())):
+        edges = [ab for ab, v in cost.items() if v == c and ab[0] not in used_g and ab[1] not in used_p]
+        if not edges:
+            continue
+        # composantes connexes du graphe biparti des paires disponibles de coût c
+        parent: Dict[tuple, tuple] = {}
+
+        def find(x: tuple) -> tuple:
+            parent.setdefault(x, x)
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for a, b in edges:
+            parent[find(("g", a))] = find(("p", b))
+        members: Dict[tuple, Tuple[set, set]] = defaultdict(lambda: (set(), set()))
+        for a, b in edges:
+            root = find(("g", a))
+            members[root][0].add(a)
+            members[root][1].add(b)
+        chosen = []
+        for a, b in sorted(edges, key=lambda ab: (gkey[ab[0]], pkey[ab[1]])):
+            if a in used_g or b in used_p:
+                continue
+            used_g.add(a)
+            used_p.add(b)
+            chosen.append((a, b))
+        undecided: Dict[str, set] = {f: set() for f in fields}
+        for root, (ga, pb) in members.items():
+            for f in fields:
+                if (len({gval[a][f] for a in ga}) > 1 or len({pval[b][f] for b in pb}) > 1
+                        or ga & tainted_g[f] or pb & tainted_p[f]):
+                    undecided[f].add(root)
+                    tainted_g[f] |= ga - used_g
+                    tainted_p[f] |= pb - used_p
+        for a, b in chosen:
+            root = find(("g", a))
+            amb = frozenset(f for f in fields if root in undecided[f])
+            out.append((golds[a][0], golds[a][1], preds[b], amb))
+    return out
+
+
+def match_attribute_pairs(predictions: EventsInput, gold: EventsInput,
+                          fields: Sequence[str] = EXTRA_FIELDS) -> List[Dict[str, Any]]:
+    """Paires référence / prédiction du mode relaxed pour comparer des attributs.
 
     Dans chaque document, les événements de même clé relaxed (type +
-    médicament) sont appariés un à un dans leur ordre d'apparition ; les
-    références sans prédiction de même clé ne figurent pas dans le résultat.
+    médicament normalisé) sont appariés un à un par ``_match_group`` : le
+    résultat ne dépend ni de l'ordre des prédictions ni de celui des
+    références, et les valeurs des champs ``fields`` ne servent jamais à
+    choisir. Le nombre de paires par clé est min(n_ref, n_pred), comme dans
+    ``match_document``. Chaque paire : ``doc``, ``gold_index``, ``gold``,
+    ``pred``, ``ambiguous`` (champs pour lesquels le choix est arbitraire).
     """
     pred_docs, gold_docs = _as_documents(predictions, gold)
-    pairs: List[Tuple[int, int, Dict[str, Any], Dict[str, Any]]] = []
+    out: List[Dict[str, Any]] = []
     for d, (preds, golds) in enumerate(zip(pred_docs, gold_docs)):
-        by_key: Dict[tuple, List[Dict[str, Any]]] = defaultdict(list)
+        p_groups: Dict[tuple, List[Dict[str, Any]]] = defaultdict(list)
+        g_groups: Dict[tuple, List[Tuple[int, Dict[str, Any]]]] = defaultdict(list)
         for p in preds:
-            by_key[event_key(p, "relaxed")].append(p)
+            p_groups[event_key(p, "relaxed")].append(p)
         for j, g in enumerate(golds):
-            bucket = by_key.get(event_key(g, "relaxed"))
-            if bucket:
-                pairs.append((d, j, g, bucket.pop(0)))
-    return pairs
+            g_groups[event_key(g, "relaxed")].append((j, g))
+        for key, g_list in g_groups.items():
+            for j, g, p, amb in _match_group(g_list, p_groups.get(key, []), fields):
+                out.append({"doc": d, "gold_index": j, "gold": g, "pred": p, "ambiguous": amb})
+    out.sort(key=lambda r: (r["doc"], r["gold_index"]))
+    return out
+
+
+def relaxed_pairs(predictions: EventsInput, gold: EventsInput,
+                  fields: Sequence[str] = EXTRA_FIELDS) -> List[Tuple[int, int, Dict[str, Any], Dict[str, Any]]]:
+    """(document, indice de référence, référence, prédiction) de ``match_attribute_pairs``."""
+    return [(r["doc"], r["gold_index"], r["gold"], r["pred"])
+            for r in match_attribute_pairs(predictions, gold, fields)]
 
 
 def attribute_agreement(predictions: EventsInput, gold: EventsInput,
                         fields: Sequence[str] = EXTRA_FIELDS) -> Dict[str, Dict[str, Any]]:
     """Accord attribut par attribut sur les paires appariées en mode relaxed.
 
-    Seuls les types de référence qui portent l'attribut sont comptés. Renvoie,
-    par champ : ``n_pairs``, ``n_correct``, ``accuracy`` (None si aucune
-    paire) et ``confusion`` (``"référence -> prédiction"`` : effectif).
+    Seuls les types de référence qui portent l'attribut sont comptés. Les
+    paires ambiguës pour un champ en sont exclues et comptées à part. Renvoie,
+    par champ : ``n_pairs`` (paires évaluées), ``n_ambiguous``, ``n_correct``,
+    ``accuracy`` (None si aucune paire) et ``confusion``
+    (``"référence -> prédiction"`` : effectif).
     """
-    out: Dict[str, Dict[str, Any]] = {f: {"n_pairs": 0, "n_correct": 0, "confusion": Counter()}
-                                      for f in fields}
-    for _, _, g, p in relaxed_pairs(predictions, gold):
+    out: Dict[str, Dict[str, Any]] = {f: {"n_pairs": 0, "n_ambiguous": 0, "n_correct": 0,
+                                          "confusion": Counter()} for f in fields}
+    for r in match_attribute_pairs(predictions, gold, fields):
+        g, p = r["gold"], r["pred"]
         for f in fields:
             if f not in g:
+                continue
+            if f in r["ambiguous"]:
+                out[f]["n_ambiguous"] += 1
                 continue
             gv, pv = normalize_value(g.get(f)), normalize_value(p.get(f))
             out[f]["n_pairs"] += 1
@@ -304,8 +462,10 @@ def regimen_basis_analysis(predictions_by_extractor: Dict[str, Sequence[Events]]
 
     Population de référence : tous les événements de référence qui portent le
     champ (Prise pour ``regimen_basis``). Pour chaque extracteur, l'attribut
-    n'est comparable que sur les références appariées en mode relaxed ; les
-    références non appariées sont comptées à part. Chaque extracteur est
+    n'est comparable que sur les références appariées en mode relaxed
+    (``match_attribute_pairs``, indépendant de l'ordre) ; les références non
+    appariées et les paires ambiguës (``n_ambiguous``) sont comptées à part et
+    exclues de la population évaluée (``n_evaluated``). Chaque extracteur est
     comparé à une baseline constante prédisant ``null`` sur la MÊME population.
     Comme les populations appariées diffèrent d'un extracteur à l'autre, la
     section ``common`` recalcule tout sur l'intersection des références
@@ -346,25 +506,33 @@ def regimen_basis_analysis(predictions_by_extractor: Dict[str, Sequence[Events]]
     matched_by_ext: Dict[str, Dict[Tuple[int, int], str]] = {}
     for name, preds in predictions_by_extractor.items():
         pred_label: Dict[Tuple[int, int], str] = {}
+        ambiguous: List[Tuple[int, int]] = []
         n_pred_field = 0
-        for d, j, g, p in relaxed_pairs(list(preds), gold_docs):
-            if field in g:
-                pred_label[(d, j)] = _label(p.get(field))
+        for r in match_attribute_pairs(list(preds), gold_docs, (field,)):
+            if field in r["gold"]:
+                ref = (r["doc"], r["gold_index"])
+                if field in r["ambiguous"]:
+                    ambiguous.append(ref)
+                else:
+                    pred_label[ref] = _label(r["pred"].get(field))
         for doc in preds:
             n_pred_field += sum(1 for p in doc if p.get("type") in field_types)
-        matched = [i for i in ref_ids if i in pred_label]
+        evaluated = [i for i in ref_ids if i in pred_label]
+        n_matched = len(evaluated) + len(ambiguous)
         matched_by_ext[name] = pred_label
         out["extractors"][name] = {
-            "n_matched": len(matched),
-            "n_unmatched_reference": len(ref_ids) - len(matched),
+            "n_matched": n_matched,
+            "n_ambiguous": len(ambiguous),
+            "n_evaluated": len(evaluated),
+            "n_unmatched_reference": len(ref_ids) - n_matched,
             "n_predicted_events_with_field": n_pred_field,
-            "n_unmatched_predicted": n_pred_field - len(matched),
-            "matched_reference_distribution": distribution(matched),
-            **with_baseline(matched, pred_label),
+            "n_unmatched_predicted": n_pred_field - n_matched,
+            "matched_reference_distribution": distribution(evaluated),
+            **with_baseline(evaluated, pred_label),
         }
     common = [i for i in ref_ids if all(i in m for m in matched_by_ext.values())]
     out["common"] = {
-        "description": "références appariées par TOUS les extracteurs (même population)",
+        "description": "références appariées sans ambiguïté par TOUS les extracteurs (même population)",
         "n": len(common),
         "reference_distribution": distribution(common),
         "extractors": {name: with_baseline(common, m) for name, m in matched_by_ext.items()},

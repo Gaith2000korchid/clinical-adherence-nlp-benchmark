@@ -53,7 +53,7 @@ DATA_PATH = _gen.DEFAULT_OUTPUT  # corpus du générateur courant (schéma + ver
 from adherence_extraction.corpus import CorpusError, corpus_summary  # noqa: E402
 from adherence_extraction.corpus import load_corpus as _load_and_validate  # noqa: E402
 from adherence_extraction.evaluation import (  # noqa: E402
-    MODES, attribute_agreement, evaluate_all, regimen_basis_analysis,
+    EVALUATOR_VERSION, MODES, attribute_agreement, evaluate_all, regimen_basis_analysis,
 )
 from adherence_extraction.llm_extractor import (  # noqa: E402
     check_ollama, extract_with_llm_status, get_ollama_info,
@@ -281,7 +281,8 @@ def print_regimen_analysis(a: Dict[str, Any]) -> None:
     print(f"\nAnalyse indépendante de {a['field']} : {a['n_reference_events']} événements de référence ({dist})")
     for name, e in a["extractors"].items():
         r, b = e["report"], e["baseline_null"]
-        print(f"  [{name}] appariés {e['n_matched']}, non appariés {e['n_unmatched_reference']} | "
+        print(f"  [{name}] appariés {e['n_matched']} (dont ambigus {e['n_ambiguous']}), "
+              f"non appariés {e['n_unmatched_reference']} | "
               f"accuracy {_fmt(r['accuracy']).strip()} (baseline null {_fmt(b['accuracy']).strip()}) | "
               f"macro-F1 {_fmt(r['macro_f1']).strip()} (baseline null {_fmt(b['macro_f1']).strip()})")
         print("      " + " ; ".join(
@@ -307,6 +308,7 @@ def build_report(args: argparse.Namespace, data_path: Path, corpus: Dict[str, An
         "command": [portable_path(a) if Path(a).is_absolute() else a for a in sys.argv],
         "arguments": {k: (portable_path(v) if isinstance(v, Path) else v) for k, v in vars(args).items()},
         "environment": environment_info(),
+        "evaluator_version": EVALUATOR_VERSION,
         "corpus": {
             "path": portable_path(data_path),
             "sha256": sha256_file(data_path),
