@@ -17,7 +17,14 @@ Approche :
    couvre les formes conjuguées (« arrêtons », « prescrivons », « prenait »...).
 4. Négation : tokens négatifs (trait ``Polarity=Neg``, « pas », « jamais »,
    « sans »...) dans la proposition du déclencheur.
-5. Dose et fréquence : motifs simples dans le segment du médicament.
+5. Dose, quantité et fréquence : motifs simples dans le segment du médicament
+   (du médicament au médicament suivant).
+6. Propositions hypothétiques (lemmes « discuter », « envisager », futur ou
+   conditionnel de « pouvoir »...) : déclencheur ignoré.
+
+Sortie au schéma v2 (docs/annotation_guidelines.md). Périmètre volontairement
+limité : les attributs temporels, le motif, l'observance et l'initiative ne
+sont pas extraits (null), ce qui pénalise cet extracteur en mode ``extended``.
 
 Si spaCy ou le modèle français est indisponible, un message clair est affiché
 une seule fois et ``extract_with_nlp`` renvoie ``[]``.
@@ -60,6 +67,8 @@ _SOUS_BLOCKERS = {"mise", "mis"}
 _FALSE_FRIENDS = {("arrêt", "de", "travail"), ("prise", "en", "charge")}
 
 _NEG_WORDS = {"pas", "jamais", "aucun", "aucune", "sans", "ni"}
+# Verbes qui nient la prise qu'ils introduisent : « refuse de prendre », « a oublié sa prise »
+_NEG_VERBS = {"refuser", "oublier"}
 _NE_WORDS = {"ne", "n'", "n’"}
 _CLAUSE_BREAKS = {",", ";", ":", "(", ")", "-"}
 
@@ -71,9 +80,29 @@ _FREQ_RE = re.compile(
     r"|(?:le\s+)?matin\s+à\s+jeun|à\s+jeun\s+le\s+matin|(?:le|chaque)\s+mat(?:in)?\b"
     r"|(?:le|chaque)\s+soir\b|au\s+coucher|le\s+midi|au\s+déjeuner|si\s+besoin|si\s+douleurs?"
     r"|en\s+cas\s+de\s+douleurs?|si\s+fièvre|si\s+T°\s*>\s*[\d,.]+\s*°?C?"
-    r"|toutes\s+les\s+\d+\s*h\b|/\s*\d+\s*h\b|ce\s+matin",
+    r"|toutes\s+les\s+\d+\s*h\b|/\s*\d+\s*h\b",
     re.IGNORECASE,
 )
+_QUANTITY_RE = re.compile(
+    r"(?<![\wÀ-ÿ,.])\d+(?:\s+à\s+\d+)?\s*(?:cp|gél|comprimés?|gélules?|sachets?|inj|injections?)"
+    r"(?![\wÀ-ÿ])",
+    re.IGNORECASE,
+)
+# Indices d'événement envisagé (comparés au lemme et à la forme)
+# Événements envisagés ou seulement proposés (aucune réalisation)
+_HYPO_WORDS = {"discuter", "envisager", "envisagé", "éventuel", "éventuellement", "rediscuter",
+               "proposer", "proposé", "proposée"}
+_PRESCRIBED_RE = re.compile(r"\ben\s+théorie\b|\bthéorique\b|\bmalgré\s+l['’]ordonnance\b",
+                            re.IGNORECASE)
+_IRREGULAR_RE = re.compile(r"\boublis?\b|irrégul", re.IGNORECASE)
+_ACTUAL_CUES = {"prendre", "prend", "pris", "prise"}
+# Prise ponctuelle effectivement rapportée (arbitrage 3, guide §6.1)
+_PUNCTUAL_RE = re.compile(r"\ba\s+pris\b|\bdernière\s+prise\b|\ba\s+reçu\b", re.IGNORECASE)
+TYPE_FIELDS = {
+    "Prescription": ("dose", "quantity", "frequency", "duration"),
+    "Prise": ("dose", "quantity", "frequency", "date", "since", "adherence", "regimen_basis"),
+    "Interruption": ("date", "reason", "initiative"),
+}
 _ENT_DRUG_RE = re.compile(rf"^\s+\d+(?:[.,]\d+)?\s?{_UNIT}")
 
 # ---------------------------------------------------------------------------
@@ -169,6 +198,27 @@ def _clause_start(doc: Any, sent: Any, i: int) -> int:
     return j
 
 
+def _clause_end(doc: Any, sent: Any, i: int) -> int:
+    j = i
+    while j < sent.end - 1 and doc[j + 1].text not in _CLAUSE_BREAKS:
+        j += 1
+    return j + 1
+
+
+def _is_hypothetical(doc: Any, sent: Any, cue_i: int) -> bool:
+    """La proposition du déclencheur décrit-elle un événement seulement envisagé ?"""
+    for tok in doc[_clause_start(doc, sent, cue_i):_clause_end(doc, sent, cue_i)]:
+        forms = _forms(tok)
+        if forms & _HYPO_WORDS:
+            return True
+        if "pouvoir" in forms and ({"Fut"} & set(tok.morph.get("Tense"))
+                                   or "Cnd" in tok.morph.get("Mood")):
+            return True
+        if tok.lower_ in {"pourra", "pourrait", "pourront"}:
+            return True
+    return False
+
+
 def _is_negated(doc: Any, sent: Any, cue_i: int) -> bool:
     start = _clause_start(doc, sent, cue_i)
     end = min(cue_i + 3, sent.end)  # « ne prend pas » : forclusif juste après
@@ -181,8 +231,25 @@ def _is_negated(doc: Any, sent: Any, cue_i: int) -> bool:
             return True
         if "Neg" in tok.morph.get("Polarity") and low not in _NE_WORDS:
             return True
+    # « refuse de prendre », « a oublié sa prise » (verbe négatif juste avant le déclencheur)
+    for tok in doc[max(start, cue_i - 4):cue_i]:
+        if _forms(tok) & _NEG_VERBS:
+            return True
     # « X non prescrit »
     return cue_i > sent.start and doc[cue_i - 1].lower_ == "non"
+
+
+def _regimen_basis(doc: Any, cue_i: int, context: str, negated: bool, has_regimen: bool) -> Optional[str]:
+    """Posologie prescrite (« en théorie ») ou prise réellement rapportée ; sinon None."""
+    if not has_regimen:
+        return None
+    if _PRESCRIBED_RE.search(context):
+        return "prescribed"
+    if negated:
+        return None
+    if _IRREGULAR_RE.search(context):  # irrégulière : réelle seulement si une prise effective est rapportée
+        return "reported_actual" if _PUNCTUAL_RE.search(context) else None
+    return "reported_actual" if _forms(doc[cue_i]) & _ACTUAL_CUES else None
 
 
 def _choose_cue(doc: Any, sent: Any, med_tok: Any, cues: List[Tuple[int, str]],
@@ -220,34 +287,52 @@ def _find_med_spans(doc: Any, sent: Any) -> List[Tuple[int, int, str]]:
 
 
 def _extract_sentence(doc: Any, sent: Any) -> List[Dict]:
-    cues = [(tok.i, t) for tok in sent if (t := _cue_type(tok, doc))]
+    cues = [(tok.i, t) for tok in sent
+            if (t := _cue_type(tok, doc)) and not _is_hypothetical(doc, sent, tok.i)]
     meds = _find_med_spans(doc, sent)
     if not cues or not meds:
         return []
 
     events: List[Dict] = []
     used: set = set()
+    clause_cues: Dict[int, Tuple[int, str]] = {}
     for k, (start, end, med_text) in enumerate(meds):
         span = doc.char_span(start, end, alignment_mode="expand")
         if span is None:
             continue
         chosen = _choose_cue(doc, sent, span.root, cues, used)
+        clause = _clause_start(doc, sent, span.root.i)
+        if chosen is None:
+            # Énumération (« Traitement habituel : X ... et Y ... ») : un
+            # médicament sans déclencheur propre partage celui du médicament
+            # précédent de la même proposition.
+            chosen = clause_cues.get(clause)
         if chosen is None:
             continue
+        clause_cues[clause] = chosen
         cue_i, ev_type = chosen
         used.add(cue_i)
 
         # Segment des attributs : du médicament au médicament suivant (ou fin de phrase)
         seg_end = meds[k + 1][0] if k + 1 < len(meds) else sent.end_char
         segment = doc.text[start:seg_end]
+        # La quantité précède souvent le médicament (« A pris 2 cp de X ») :
+        # on la cherche aussi entre le déclencheur et le médicament.
+        cue_char = doc[cue_i].idx
+        prev_med_end = meds[k - 1][1] if k > 0 else sent.start_char
+        qty_zone = doc.text[max(cue_char, prev_med_end):seg_end] if cue_char < start else segment
         event: Dict[str, Any] = {"type": ev_type, "medication": med_text}
+        event.update({f: None for f in TYPE_FIELDS[ev_type]})
         if ev_type in ("Prescription", "Prise"):
-            dose_m, freq_m = _DOSE_RE.search(segment), _FREQ_RE.search(segment)
-            dose = dose_m.group() if dose_m else None
-            freq = freq_m.group() if freq_m else None
-            event.update({"dose": dose, "frequency": freq,
-                          "posology": f"{dose} {freq}" if dose and freq else None})
+            for field, rx, zone in (("dose", _DOSE_RE, segment), ("frequency", _FREQ_RE, segment),
+                                    ("quantity", _QUANTITY_RE, qty_zone)):
+                m = rx.search(zone)
+                event[field] = m.group() if m else None
         event["negated"] = _is_negated(doc, sent, cue_i)
+        if ev_type == "Prise":
+            event["regimen_basis"] = _regimen_basis(
+                doc, cue_i, doc.text[sent.start_char:seg_end], event["negated"],
+                any(event[f] for f in ("dose", "frequency", "quantity")))
         event["evidence"] = {"start": sent.start_char, "end": sent.end_char, "text": sent.text}
         event["medication_span"] = {"start": start, "end": end}
         events.append(event)
