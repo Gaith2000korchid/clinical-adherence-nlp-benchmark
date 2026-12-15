@@ -3,13 +3,21 @@ __pycache__/
 *$py.class
 .pytest_cache/
 .coverage
+coverage.xml
 htmlcov/
 .env
 venv/
 .venv/
+# Corpus régénérables automatiquement : non versionnés
 data/raw/*
 data/annotated/*
+# Corpus figés (challenge sets, futur jeu indépendant) : à placer dans data/frozen/,
+# versionné. Résultats de référence : results/, versionné.
 !data/**/.gitkeep
 *.egg-info/
 dist/
 build/
+
+# Configuration locale de l'éditeur et de l'outil (propre à chaque machine)
+.vscode/
+.work-folder-info

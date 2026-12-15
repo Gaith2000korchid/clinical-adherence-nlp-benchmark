@@ -1,0 +1,53 @@
+{
+  "note": "Graine 42, 120 documents. Les documents 2.0 et 2.1 DIFFÈRENT (nouveaux gabarits) : comparaison indicative. Voir relabel_2.0_to_2.1.json pour l'effet des seules conventions.",
+  "micro_f1": {
+    "Règles": {
+      "2.0": {
+        "relaxed": 1.0,
+        "polarity": 1.0,
+        "strict": 1.0,
+        "extended": 1.0
+      },
+      "2.0_corpus_sha256": "59a032d5c899228e5103dd84da641be119df86418524bd1afe8d26e87d131736",
+      "2.1": {
+        "relaxed": 1.0,
+        "polarity": 1.0,
+        "strict": 1.0,
+        "extended": 1.0
+      },
+      "2.1_corpus_sha256": "cfc5f16732243f07cb18455014b4dd45ea5e9de9d3af3338a2fe124b8ad2d539"
+    },
+    "NLP (spaCy)": {
+      "2.0": {
+        "relaxed": 0.9633,
+        "polarity": 0.9633,
+        "strict": 0.9633,
+        "extended": 0.3119
+      },
+      "2.0_corpus_sha256": "59a032d5c899228e5103dd84da641be119df86418524bd1afe8d26e87d131736",
+      "2.1": {
+        "relaxed": 0.9665,
+        "polarity": 0.9665,
+        "strict": 0.9665,
+        "extended": 0.3254
+      },
+      "2.1_corpus_sha256": "cfc5f16732243f07cb18455014b4dd45ea5e9de9d3af3338a2fe124b8ad2d539"
+    },
+    "LLM (qwen3.5:4b)": {
+      "2.0": {
+        "relaxed": 0.915,
+        "polarity": 0.9063,
+        "strict": 0.8889,
+        "extended": 0.6841
+      },
+      "2.0_corpus_sha256": "59a032d5c899228e5103dd84da641be119df86418524bd1afe8d26e87d131736",
+      "2.1": {
+        "relaxed": 0.9087,
+        "polarity": 0.9042,
+        "strict": 0.882,
+        "extended": 0.6771
+      },
+      "2.1_corpus_sha256": "cfc5f16732243f07cb18455014b4dd45ea5e9de9d3af3338a2fe124b8ad2d539"
+    }
+  }
+}

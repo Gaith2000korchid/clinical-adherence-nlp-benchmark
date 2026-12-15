@@ -1,0 +1,6 @@
+# Résultats archivés et corpus figés : octets conservés tels quels (pas de
+# conversion de fins de ligne, pas de contrôle d'espaces), pour que les
+# empreintes SHA-256 restent valides après un clone, quelle que soit la
+# plateforme (core.autocrlf).
+results/** -text -whitespace
+data/frozen/** -text -whitespace
