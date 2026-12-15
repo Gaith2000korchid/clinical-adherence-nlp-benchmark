@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import generate_synthetic_data as gen  # noqa: E402
 from adherence_extraction.corpus import validate_corpus  # noqa: E402
 from adherence_extraction.evaluation import (  # noqa: E402
-    MODES, attribute_agreement, evaluate_all, regimen_basis_analysis,
+    EVALUATOR_VERSION, MODES, attribute_agreement, evaluate_all, regimen_basis_analysis,
 )
 from adherence_extraction.rules_extractor import extract_with_rules  # noqa: E402
 from run_benchmark import environment_info  # noqa: E402
@@ -96,7 +96,8 @@ def run(seeds: List[int], n: int, use_nlp: bool) -> Dict[str, Any]:
                 for f, a in attribute_agreement(preds, gold).items()}
             rb = regimen_basis_analysis({name: preds}, gold)["extractors"][name]
             per_seed[name][seed]["regimen_basis"] = {
-                "n_matched": rb["n_matched"], "n_unmatched_reference": rb["n_unmatched_reference"],
+                "n_matched": rb["n_matched"], "n_ambiguous": rb["n_ambiguous"],
+                "n_unmatched_reference": rb["n_unmatched_reference"],
                 "accuracy": rb["report"]["accuracy"], "macro_f1": rb["report"]["macro_f1"],
                 "baseline_null_accuracy": rb["baseline_null"]["accuracy"],
                 "baseline_null_macro_f1": rb["baseline_null"]["macro_f1"],
@@ -120,6 +121,7 @@ def run(seeds: List[int], n: int, use_nlp: bool) -> Dict[str, Any]:
         "warning": "Corpus synthétiques générés par gabarits : la variabilité entre graines "
                    "ne mesure pas la généralisation.",
         "schema_version": gen.SCHEMA_VERSION,
+        "evaluator_version": EVALUATOR_VERSION,
         "generator_version": gen.GENERATOR_VERSION,
         "n_documents_per_seed": n,
         "seeds": seeds,

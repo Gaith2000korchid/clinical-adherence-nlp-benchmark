@@ -15,6 +15,7 @@ Données **entièrement synthétiques** : ces chiffres ne mesurent pas la géné
 | `multiseed_rules.json` | `run_multiseed.py --seeds 1-10` (Windows) |
 | `multiseed_rules_spacy.json` | `run_multiseed.py --seeds 1-10 --nlp` (WSL) |
 | `regimen_basis_analysis_seed42.json` | `analyze_regimen_basis.py` sur les deux rapports (calculé a posteriori, prédictions inchangées) |
+| `regimen_basis_analysis_seed42_evaluator1.1.0.json` | même analyse, évaluateur 1.1.0 (appariement indépendant de l'ordre) |
 | `source_snapshot/` | code et guide qui ont produit ces résultats (jamais commités ; base `ea6560a`) |
 | `SHA256SUMS` | empreintes de tous les fichiers ci-dessus |
 
@@ -39,6 +40,14 @@ F1 micro, graine 42 (générateur 2.1.0) :
 | Règles | 1.000 | 1.000 | 1.000 | 1.000 |
 | spaCy | 0.967 | 0.967 | 0.967 | 0.325 |
 | qwen3.5:4b | 0.909 | 0.904 | 0.882 | 0.677 |
+
+**Version de l'évaluateur.** Les rapports et `regimen_basis_analysis_seed42.json` ont été
+calculés avec l'évaluateur **1.0.0**, dont l'appariement des attributs hors modes
+(`regimen_basis`) dépendait de l'ordre des prédictions. L'évaluateur **1.1.0** apparie de
+façon déterministe et indépendante de l'ordre (`docs/annotation_guidelines.md`, §9).
+`regimen_basis_analysis_seed42_evaluator1.1.0.json` refait l'analyse sur les mêmes
+prédictions archivées : chiffres identiques, aucune paire ambiguë. Les métriques des quatre
+modes ne dépendent pas de cet appariement.
 
 La comparaison avec le schéma 2.0 et l'analyse de sensibilité (prédictions 2.0
 réévaluées aux conventions 2.1) sont dans `results/comparison/`.

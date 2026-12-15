@@ -268,9 +268,38 @@ Règles de calcul :
 - **Division par zéro** : précision sans prédiction ou rappel sans référence valent 0, dès
   lors que la classe est présente de l'autre côté.
 - **Support** : nombre d'annotations de référence par type.
-- **Accord hors métriques** (`attribute_agreement`) : dans chaque document, les événements
-  de même clé relaxed sont appariés dans leur ordre d'apparition ; l'accord est la part des
-  paires dont l'attribut (après normalisation) est identique.
+- **Appariement des attributs hors modes** (évaluateur 1.1.0, `match_attribute_pairs`).
+  Dans chaque document, les événements de même clé relaxed (type + médicament) sont appariés
+  un à un, min(n_réf, n_préd) paires par clé, **indépendamment de l'ordre des listes** :
+  1. coût d'une paire, comparé dans l'ordre (lexicographique) : recouvrement des positions
+     d'`evidence` (à défaut, égalité du texte d'`evidence` normalisé), puis distance entre
+     `medication_span`, puis nombre de désaccords sur les attributs du mode extended (dont
+     `negated`) ;
+  2. positions absentes : rang neutre, meilleur qu'une non-correspondance avérée
+     (positions disjointes, textes différents), moins bon qu'une correspondance ;
+  3. choix glouton des paires par coût croissant ; égalités départagées par une clé
+     canonique (positions, texte d'`evidence`, autres champs) indépendante de l'ordre ;
+  4. **la valeur de l'attribut évalué (`regimen_basis`) n'intervient jamais** dans le coût
+     ni dans le départage ;
+  5. **ambiguïté irréductible, décidée au niveau du groupe** : à chaque niveau de coût, les
+     paires encore disponibles de ce coût forment des composantes connexes (références et
+     prédictions reliées par une paire de même coût), à l'intérieur desquelles le choix est
+     arbitraire. Une composante n'est décisive que si toutes ses références ont la même
+     valeur de l'attribut et toutes ses prédictions la même valeur (par exemple des
+     doublons exacts) : le résultat ne dépend alors d'aucun choix. Sinon, **toutes** les
+     paires retenues dans la composante comptent comme appariées mais sont **exclues** de
+     l'évaluation de l'attribut et comptées à part (`n_ambiguous`). Les événements de la
+     composante restés libres sont marqués : toute paire formée plus tard avec eux est
+     aussi ambiguë, pour qu'un choix arbitraire antérieur ne rende pas une paire ultérieure
+     artificiellement certaine. La règle est conservatrice : une composante non uniforme
+     est exclue même dans les rares cas où toutes ses affectations donneraient le même
+     résultat (deux références de valeurs différentes et deux prédictions identiques, par
+     exemple).
+
+  L'évaluateur 1.0.0 appariait dans l'ordre d'apparition des prédictions : son résultat en
+  dépendait. Les métriques des quatre modes n'utilisent pas cet appariement.
+- **Accord hors métriques** (`attribute_agreement`) : part des paires non ambiguës dont
+  l'attribut (après normalisation) est identique.
 - **Analyse indépendante de `regimen_basis`** (`regimen_basis_analysis`,
   `scripts/analyze_regimen_basis.py`) : distribution des classes de référence (toutes les
   Prises), nombre de références appariées en relaxed et non appariées, matrice de
