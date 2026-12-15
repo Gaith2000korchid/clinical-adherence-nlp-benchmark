@@ -1,0 +1,68 @@
+{
+ "description": "Ré-étiquetage déterministe du corpus 2.0 aux conventions 2.1 (évaluées dans les 4 modes)\net réévaluation des prédictions 2.0 archivées : isole l'effet des conventions.",
+ "relabel_changes": {
+  "fenetre_initiative": 5,
+  "a_interrompu_initiative": 5,
+  "refus_injections_initiative": 1,
+  "negated_interruption_reason": 0,
+  "ne_plus_prendre_adherence": 2
+ },
+ "n_annotations_changed": 13,
+ "n_annotations": 226,
+ "micro_f1": {
+  "Règles": {
+   "relaxed": {
+    "gold_2.0": 1.0,
+    "gold_2.0_relabelled_2.1": 1.0
+   },
+   "polarity": {
+    "gold_2.0": 1.0,
+    "gold_2.0_relabelled_2.1": 1.0
+   },
+   "strict": {
+    "gold_2.0": 1.0,
+    "gold_2.0_relabelled_2.1": 1.0
+   },
+   "extended": {
+    "gold_2.0": 1.0,
+    "gold_2.0_relabelled_2.1": 0.9425
+   }
+  },
+  "NLP (spaCy)": {
+   "relaxed": {
+    "gold_2.0": 0.9633,
+    "gold_2.0_relabelled_2.1": 0.9633
+   },
+   "polarity": {
+    "gold_2.0": 0.9633,
+    "gold_2.0_relabelled_2.1": 0.9633
+   },
+   "strict": {
+    "gold_2.0": 0.9633,
+    "gold_2.0_relabelled_2.1": 0.9633
+   },
+   "extended": {
+    "gold_2.0": 0.3119,
+    "gold_2.0_relabelled_2.1": 0.3211
+   }
+  },
+  "LLM (qwen3.5:4b)": {
+   "relaxed": {
+    "gold_2.0": 0.915,
+    "gold_2.0_relabelled_2.1": 0.915
+   },
+   "polarity": {
+    "gold_2.0": 0.9063,
+    "gold_2.0_relabelled_2.1": 0.9063
+   },
+   "strict": {
+    "gold_2.0": 0.8889,
+    "gold_2.0_relabelled_2.1": 0.8889
+   },
+   "extended": {
+    "gold_2.0": 0.6841,
+    "gold_2.0_relabelled_2.1": 0.6797
+   }
+  }
+ }
+}

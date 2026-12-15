@@ -1,0 +1,125 @@
+{
+ "description": "Comparaison générateur 2.1.0 (archivé) / 2.1.1 (corrections linguistiques), graine 42.\n\nLes deux corpus se correspondent un à un (mêmes tirages, mêmes conventions) :\nseules certaines phrases changent de formulation. Pour chaque extracteur, on\ncompare les F1 micro des quatre modes et l'analyse de regimen_basis, puis on\nsépare les documents dont le texte a changé de ceux restés identiques :\n- documents identiques : un écart de prédiction n'y vient pas de la langue\n  (pour le LLM : prompt modifié, non-déterminisme) ;\n- documents modifiés : un écart peut venir de la correction linguistique.\n\nUsage (depuis la racine du projet) :\n    python results/comparison/gen_2.1.0_vs_2.1.1.py\n",
+ "corpus_sha256": {
+  "2.1.0": "cfc5f16732243f07cb18455014b4dd45ea5e9de9d3af3338a2fe124b8ad2d539",
+  "2.1.1": "4933e52be3e67504bd845ca3b76056bc62e694843caa2c003fa7ff3f979c648d"
+ },
+ "extractors": {
+  "Règles": {
+   "micro_f1": {
+    "relaxed": {
+     "2.1.0": 1.0,
+     "2.1.1": 1.0
+    },
+    "polarity": {
+     "2.1.0": 1.0,
+     "2.1.1": 1.0
+    },
+    "strict": {
+     "2.1.0": 1.0,
+     "2.1.1": 1.0
+    },
+    "extended": {
+     "2.1.0": 1.0,
+     "2.1.1": 0.9861
+    }
+   },
+   "regimen_basis": {
+    "2.1.0": {
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "n_matched": 66
+    },
+    "2.1.1": {
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "n_matched": 66
+    }
+   },
+   "unchanged_text_docs_with_identical_predictions": "93/93",
+   "changed_text_docs_with_identical_predictions": "24/27",
+   "delta_extended_tp": {
+    "changed_docs": -3,
+    "unchanged_docs": 0
+   }
+  },
+  "NLP (spaCy)": {
+   "micro_f1": {
+    "relaxed": {
+     "2.1.0": 0.9665,
+     "2.1.1": 0.9665
+    },
+    "polarity": {
+     "2.1.0": 0.9665,
+     "2.1.1": 0.9665
+    },
+    "strict": {
+     "2.1.0": 0.9665,
+     "2.1.1": 0.9665
+    },
+    "extended": {
+     "2.1.0": 0.3254,
+     "2.1.1": 0.3254
+    }
+   },
+   "regimen_basis": {
+    "2.1.0": {
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "n_matched": 66
+    },
+    "2.1.1": {
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "n_matched": 66
+    }
+   },
+   "unchanged_text_docs_with_identical_predictions": "93/93",
+   "changed_text_docs_with_identical_predictions": "27/27",
+   "delta_extended_tp": {
+    "changed_docs": 0,
+    "unchanged_docs": 0
+   }
+  },
+  "LLM (qwen3.5:4b)": {
+   "micro_f1": {
+    "relaxed": {
+     "2.1.0": 0.9087,
+     "2.1.1": 0.9087
+    },
+    "polarity": {
+     "2.1.0": 0.9042,
+     "2.1.1": 0.8953
+    },
+    "strict": {
+     "2.1.0": 0.882,
+     "2.1.1": 0.8731
+    },
+    "extended": {
+     "2.1.0": 0.6771,
+     "2.1.1": 0.7038
+    }
+   },
+   "regimen_basis": {
+    "2.1.0": {
+     "accuracy": 0.4545,
+     "macro_f1": 0.49,
+     "n_matched": 66
+    },
+    "2.1.1": {
+     "accuracy": 0.4394,
+     "macro_f1": 0.3048,
+     "n_matched": 66
+    }
+   },
+   "unchanged_text_docs_with_identical_predictions": "77/93",
+   "changed_text_docs_with_identical_predictions": "21/27",
+   "delta_extended_tp": {
+    "changed_docs": 1,
+    "unchanged_docs": 5
+   }
+  }
+ },
+ "n_documents": 120,
+ "n_documents_text_changed": 27
+}
